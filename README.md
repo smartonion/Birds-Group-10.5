@@ -1,4 +1,4 @@
-The BirdCast producer sends observations to Kafka. The consumer stores them in PostgreSQL. The scraper is unfinished. `birdcast/data/sample.synthetic.json` shows the data format and provides 10 records for development.
+The BirdCast producer sends observations to Kafka. The consumer stores them in PostgreSQL. `birdcast/data/sample.synthetic.json` shows the data format and provides 10 records for development.
 
 Start Docker Desktop and run these commands from the repository root. On a new machine, create the Kafka broker and topic once.
 
@@ -29,7 +29,21 @@ docker compose up -d --wait postgres
 .venv/bin/python -m kafka.consumer
 ```
 
-In a second terminal, stream the sample. To use another JSON file, add `--input path/to/observations.json`.
+To get BirdCast data for St. Louis City, run this in a second terminal from the repository root.
+
+Windows (PowerShell)
+
+```powershell
+.\.venv\Scripts\python.exe -m birdcast.extractor
+```
+
+macOS or Linux (Terminal)
+
+```sh
+.venv/bin/python -m birdcast.extractor
+```
+
+To stream the sample, run the producer. To stream a downloaded file, add `--input path/to/observations.json`.
 
 Windows (PowerShell)
 
