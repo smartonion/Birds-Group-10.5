@@ -1,7 +1,5 @@
-
-
 CREATE TABLE IF NOT EXISTS bird_migration (
-   
+
     observation_id     TEXT PRIMARY KEY,
     region             TEXT NOT NULL,
     observed_at        TIMESTAMPTZ NOT NULL,
@@ -16,3 +14,9 @@ CREATE TABLE IF NOT EXISTS bird_migration (
 
 CREATE INDEX IF NOT EXISTS bird_migration_observed_at_idx
     ON bird_migration (observed_at);
+
+ALTER TABLE bird_migration
+    ADD COLUMN IF NOT EXISTS night DATE,
+    ADD COLUMN IF NOT EXISTS high BOOLEAN,
+    ADD COLUMN IF NOT EXISTS is_synthetic BOOLEAN GENERATED ALWAYS AS
+        (starts_with(observation_id, 'synthetic:')) STORED;
