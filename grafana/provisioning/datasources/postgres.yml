@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Birds PostgreSQL
+    uid: birds-pg
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    # Credentials match .env.example; keep in sync if you change POSTGRES_* in .env.
+    user: birds
+    secureJsonData:
+      password: birds_local_demo_only
+    jsonData:
+      database: birds
+      sslmode: disable
+      postgresVersion: 1600
+    isDefault: true
+    editable: true

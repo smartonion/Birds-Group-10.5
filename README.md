@@ -63,7 +63,23 @@ Check the stored observations. The sample gives 10 rows for region `US-MO-510` o
 docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT night, region, count(*) FROM bird_migration WHERE is_synthetic GROUP BY night, region"'
 ```
 
-Compose and Python read `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_PORT` from `.env`. PostgreSQL defaults to `localhost:5433` on the host and `postgres:5432` for Grafana on the Compose network. The standalone Kafka broker uses `localhost:9092`. A future Compose broker needs its own host port while the standalone broker is running.
+## Grafana demo
+
+After the consumer has stored observations, start Grafana with PostgreSQL:
+
+```sh
+docker compose up -d --wait postgres grafana
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) and sign in with `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` from `.env` (defaults in `.env.example`).
+
+The **BirdCast → BirdCast Migration Demo** dashboard is provisioned automatically. It reads from `bird_migration` and defaults to the synthetic sample night (`2030-10-14` America/Chicago). If panels are empty, widen the time range to include that night or load data with the producer first.
+
+With real extractor data, change the dashboard time picker to the nights you downloaded. Re-streaming the same observations does not duplicate rows because PostgreSQL upserts by `observation_id`.
+
+Compose and Python read `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_PORT` from `.env`. PostgreSQL defaults to `localhost:5433` on the host and `postgres:5432` for Grafana on the Compose network. Grafana defaults to `localhost:3000`. The standalone Kafka broker uses `localhost:9092`. A future Compose broker needs its own host port while the standalone broker is running.
+
+If you change `POSTGRES_PASSWORD` in `.env`, update the password in `grafana/provisioning/datasources/postgres.yml` to match (demo provisioning only).
 
 For a PostgreSQL volume created with the earlier schema, keep its original credentials and apply the update once before starting the consumer.
 
