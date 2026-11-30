@@ -5,6 +5,7 @@ Start Docker Desktop and run these commands from the repository root. On a new m
 ```sh
 docker run -d --name birds-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.4.0
 docker exec birds-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic birdcast.observations --partitions 1 --replication-factor 1
+docker exec birds-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic lightpollution.points --partitions 1 --replication-factor 1
 ```
 
 Set up Python 3.14 and PostgreSQL once, then start the consumer.
@@ -72,3 +73,33 @@ docker compose exec postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" 
 ```
 
 PostgreSQL stores the event ID, region, timestamp, migration night, high-migration flag, synthetic flag and four migration measurements. The full event, including source metadata and additional measurements, stays in Kafka.
+
+## Light pollution pipeline
+
+Light pollution uses a separate Kafka topic and consumer. Target coordinates live in `lightpollution/data/locations.json` (`label`, `longitude`, `latitude` only — no BirdCast region codes). The API key belongs only in `.env` as `LIGHT_POLLUTION_API_KEY` (see `.env.example`).
+
+Create the topic once (included in the Kafka setup commands above). Apply `database/schema.sql` so the `light_pollution` table exists. Start the light consumer in its own terminal:
+
+```sh
+.venv/bin/python -m kafka.light_consumer
+```
+
+**Offline sample** (no API call — same pattern as BirdCast):
+
+```sh
+.venv/bin/python -m lightpollution.producer
+```
+
+**Live API** (one request per row in `locations.json`; respect the daily quota):
+
+```sh
+.venv/bin/python -m lightpollution.producer --fetch
+```
+
+Check stored snapshots:
+
+```sh
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT label, longitude, latitude, query_layer, radiance_value, fetched_at FROM light_pollution ORDER BY label"'
+```
+
+Attribution when using the Light Pollution Map API: Jurij Stare, www.lightpollutionmap.info
