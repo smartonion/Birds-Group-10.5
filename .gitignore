@@ -246,4 +246,6 @@ Desktop.ini
 /birdcast-poc/
 private-snapshots/
 *.jsonl
+!/birdcast/data/radar_data/
+!/birdcast/data/radar_data/**/*.jsonl
 *.har
