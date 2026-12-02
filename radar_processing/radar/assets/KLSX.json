@@ -1,0 +1,89 @@
+{
+  "training": [
+    {
+      "scan": "KLSX20250829_011202_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/08/29/KLSX/KLSX20250829_011202_V06",
+      "night": "2025-08-28"
+    },
+    {
+      "scan": "KLSX20250829_032131_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/08/29/KLSX/KLSX20250829_032131_V06",
+      "night": "2025-08-28"
+    },
+    {
+      "scan": "KLSX20250829_053725_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/08/29/KLSX/KLSX20250829_053725_V06",
+      "night": "2025-08-28"
+    },
+    {
+      "scan": "KLSX20250829_075322_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/08/29/KLSX/KLSX20250829_075322_V06",
+      "night": "2025-08-28"
+    },
+    {
+      "scan": "KLSX20250829_100319_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/08/29/KLSX/KLSX20250829_100319_V06",
+      "night": "2025-08-28"
+    },
+    {
+      "scan": "KLSX20250913_021612_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/13/KLSX/KLSX20250913_021612_V06",
+      "night": "2025-09-12"
+    },
+    {
+      "scan": "KLSX20250913_024448_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/13/KLSX/KLSX20250913_024448_V06",
+      "night": "2025-09-12"
+    },
+    {
+      "scan": "KLSX20250913_031322_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/13/KLSX/KLSX20250913_031322_V06",
+      "night": "2025-09-12"
+    },
+    {
+      "scan": "KLSX20250927_015148_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/27/KLSX/KLSX20250927_015148_V06",
+      "night": "2025-09-26"
+    },
+    {
+      "scan": "KLSX20250927_022025_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/27/KLSX/KLSX20250927_022025_V06",
+      "night": "2025-09-26"
+    },
+    {
+      "scan": "KLSX20250927_025612_V06",
+      "source": "https://unidata-nexrad-level2.s3.amazonaws.com/2025/09/27/KLSX/KLSX20250927_025612_V06",
+      "night": "2025-09-26"
+    }
+  ],
+  "sha256": "1edbfe626cbf821d8cef87e29975d35c9438972122d7ece82367b12c84bb1e12",
+  "station": "KLSX",
+  "bands": [
+    "persistent_candidate",
+    "nights_flagged",
+    "nights_observed"
+  ],
+  "file": "KLSX.tif",
+  "version": "1.0",
+  "geometry": {
+    "longitude": -90.6827777777778,
+    "extent_m": [
+      -81000,
+      81000,
+      -81000,
+      81000
+    ],
+    "latitude": 38.6986111111111,
+    "projection": "radar-centered azimuthal equidistant, WGS84",
+    "grid_m": 1000
+  },
+  "parameters": {
+    "local_window": 7,
+    "min_dbz": 15,
+    "min_excess_db": 6,
+    "min_scan_fraction": 0.6,
+    "min_nights": 2,
+    "training_min_km": 7.5,
+    "training_max_km": 80
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "profile_min_m": 5000,
+  "profile_max_m": 35000,
+  "layers": 20,
+  "layer_height_m": 200,
+  "integration_top_m": 4000,
+  "grid_m": 3000,
+  "half_width_m": 81000,
+  "classified_sweeps": 5,
+  "min_range_km": 7.5,
+  "max_range_km": 80,
+  "min_overlap": 0.5,
+  "max_adjustment": 10,
+  "aggregate_6km": true,
+  "minimum_usable_cells": 1,
+  "clutter": {
+    "local_window": 7,
+    "min_dbz": 15,
+    "min_excess_db": 6,
+    "min_scan_fraction": 0.6,
+    "min_nights": 2,
+    "training_min_km": 7.5,
+    "training_max_km": 80
+  }
+}
