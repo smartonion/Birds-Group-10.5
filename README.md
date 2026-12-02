@@ -144,3 +144,15 @@ python -m birdcast.producer --input birdcast/data/real/US-MO-510_2026-11-05.json
 ```
 
 Add `--delay 1` to the producer for one second between messages.
+
+Grafana
+
+After the consumer has stored observations, start Grafana with PostgreSQL.
+
+```sh
+docker compose up -d --wait postgres grafana
+```
+
+Open http://127.0.0.1:3000 and sign in with `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` from `.env`. The **BirdCast → BirdCast Migration Demo** dashboard reads `bird_migration` and opens on the synthetic sample night (`2030-10-14` America/Chicago). For real data, change the time picker to the nights you downloaded.
+
+Grafana listens on `localhost:3000` (`GRAFANA_PORT`) and reaches PostgreSQL at `postgres:5432`. If you change `POSTGRES_PASSWORD` in `.env`, update `grafana/provisioning/datasources/postgres.yml` to match.
