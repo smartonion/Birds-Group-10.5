@@ -15,6 +15,9 @@ python -m pip install -r requirements.txt
 macOS or Linux
 
 ```sh
+docker run -d --name birds-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.4.0
+docker exec birds-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic birdcast.observations --partitions 1 --replication-factor 1
+docker exec birds-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic lightpollution.points --partitions 1 --replication-factor 1
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -143,4 +146,35 @@ python -m birdcast.extractor --region US-MO-510 --start 2026-11-05 --end 2026-11
 python -m birdcast.producer --input birdcast/data/real/US-MO-510_2026-11-05.json
 ```
 
+PostgreSQL stores the event ID, region, timestamp, migration night, high-migration flag, synthetic flag and four migration measurements. The full event, including source metadata and additional measurements, stays in Kafka.
+
+## Light pollution pipeline
+
+Light pollution uses a separate Kafka topic and consumer. Target coordinates live in `lightpollution/data/locations.json` (`label`, `longitude`, `latitude` only — no BirdCast region codes). The API key belongs only in `.env` as `LIGHT_POLLUTION_API_KEY` (see `.env.example`).
+
+Create the topic once (included in the Kafka setup commands above). Apply `database/schema.sql` so the `light_pollution` table exists. Start the light consumer in its own terminal:
+
+```sh
+.venv/bin/python -m kafka.light_consumer
+```
+
+**Offline sample** (no API call — same pattern as BirdCast):
+
+```sh
+.venv/bin/python -m lightpollution.producer
+```
+
+**Live API** (one request per row in `locations.json`; respect the daily quota):
+
+```sh
+.venv/bin/python -m lightpollution.producer --fetch
+```
+
+Check stored snapshots:
+
+```sh
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT label, longitude, latitude, query_layer, radiance_value, fetched_at FROM light_pollution ORDER BY label"'
+```
+
+Attribution when using the Light Pollution Map API: Jurij Stare, www.lightpollutionmap.info
 Add `--delay 1` to the producer for one second between messages.

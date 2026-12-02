@@ -1,0 +1,16 @@
+[
+  {
+    "schema_version": 1,
+    "source": "Synthetic light pollution sample",
+    "label": "St. Louis City",
+    "query_layer": "viirs_2023",
+    "query_type": "point",
+    "longitude": -90.199404,
+    "latitude": 38.627003,
+    "source_url": "https://example.invalid/lightpollution/synthetic",
+    "event_type": "point_reading",
+    "event_id": "synthetic:viirs_2023|point|-90.199404|38.627003",
+    "fetched_at": "2030-10-14T12:00:00+00:00",
+    "value": 12.45
+  }
+]

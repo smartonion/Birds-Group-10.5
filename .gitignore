@@ -240,6 +240,10 @@ Desktop.ini
 # BirdCast data, downloads and extraction output
 /birdcast/data/*
 !/birdcast/data/sample.synthetic.json
+
+/lightpollution/data/*
+!/lightpollution/data/sample.synthetic.json
+!/lightpollution/data/locations.json
 /birdcast/raw/
 /birdcast/exports/
 /birdcast/snapshots/

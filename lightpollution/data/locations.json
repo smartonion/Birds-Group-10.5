@@ -1,0 +1,17 @@
+[
+  {
+    "label": "St. Louis City",
+    "longitude": -90.199404,
+    "latitude": 38.627003
+  },
+  {
+    "label": "Chicago",
+    "longitude": -87.629798,
+    "latitude": 41.878113
+  },
+  {
+    "label": "New York City",
+    "longitude": -74.005994,
+    "latitude": 40.712749
+  }
+]
