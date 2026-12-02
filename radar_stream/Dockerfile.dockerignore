@@ -10,8 +10,6 @@
 **/*.pyc
 !radar_processing/experiments/
 !radar_processing/experiments/hrrr.py
-!birdcast/
-!birdcast/data/
-!birdcast/data/radar_data/
-!birdcast/data/radar_data/grid_cells.json
-!birdcast/data/radar_data/grid_boundaries.geojson
+!radar_data/
+!radar_data/grid_cells.json
+!radar_data/grid_boundaries.geojson

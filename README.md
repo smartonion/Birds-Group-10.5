@@ -29,7 +29,7 @@ python -m radar_stream replay --direct --limit 1
 python -m radar_stream inspect
 ```
 
-Expect one grid, one operation, one result and one wind profile, even after replay. The scan has 20 altitude layers and maps at 3 km and 6 km. See `birdcast/data/radar_data/example_scan.json` for an example. Results go in `.radar-local/`. Run tests with `python -m pytest -q`.
+Expect one grid, one operation, one result and one wind profile, even after replay. The scan has 20 altitude layers and maps at 3 km and 6 km. See `radar_data/example_scan.json` for an example. Results go in `.radar-local/`. Run tests with `python -m pytest -q`.
 
 Start Kafka
 
@@ -98,7 +98,7 @@ To try the radar sample with Docker alone, run from the repository root.
 
 ```sh
 docker build -f radar_stream/Dockerfile -t klsx-stream .
-docker run --rm -v "${PWD}/birdcast/data/radar_data:/app/birdcast/data/radar_data:ro" klsx-stream replay --direct --limit 1
+docker run --rm -v "${PWD}/radar_data:/app/radar_data:ro" klsx-stream replay --direct --limit 1
 ```
 
 For real inference on x86-64 Linux, budget 8–12 GiB disk for the build and 4 GiB RAM per worker.

@@ -97,7 +97,7 @@ class Settings:
             raise ValueError("Each topic needs a distinct name")
         self.brokers = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
         self.root = Path(os.getenv("RADAR_ARTIFACT_ROOT", REPO / ".radar-local")).resolve()
-        self.fixtures = Path(os.getenv("RADAR_FIXTURE_DIR", REPO / "birdcast/data/radar_data")).resolve()
+        self.fixtures = Path(os.getenv("RADAR_FIXTURE_DIR", REPO / "radar_data")).resolve()
         self.processor = Path(os.getenv("RADAR_PROCESSOR_DIR", REPO / "radar_processing")).resolve()
         self.cache = Path(os.getenv("RADAR_RAW_CACHE", self.root / "raw")).resolve()
         self.inputs = Path(os.getenv("RADAR_INPUT_ROOT", self.root / "inputs")).resolve()
