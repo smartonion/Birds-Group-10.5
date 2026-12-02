@@ -8,6 +8,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
+      - run: python -m radar_stream replay --direct --limit 1
       - run: docker compose --env-file .env.example config --quiet

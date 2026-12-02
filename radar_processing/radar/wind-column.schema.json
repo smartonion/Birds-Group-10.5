@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title":"BUFKIT point wind and radar ground vector v1.1",
+  "type":"object",
+  "required":["version","configuration","wind_id","result_id","profile_sha256","source","source_sha256","station","utc","cycle_utc","valid_times_utc","forecast_fraction","latitude","longitude","radar_distance_km","status","layers"],
+  "properties":{
+    "version":{"const":"1.1"},"configuration":{"type":"object","required":["method","stations","version"]},
+    "wind_id":{"$ref":"#/$defs/hash"},"result_id":{"type":"string","minLength":1},"profile_sha256":{"$ref":"#/$defs/hash"},
+    "source":{"type":"string","format":"uri"},"retrieval_url":{"type":["string","null"],"format":"uri"},
+    "source_sha256":{"$ref":"#/$defs/hash"},"station":{"type":"string","pattern":"^[A-Z0-9]{4}$"},
+    "utc":{"type":"string","format":"date-time"},"cycle_utc":{"type":"string","format":"date-time"},
+    "valid_times_utc":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","format":"date-time"}},
+    "forecast_fraction":{"type":"number","minimum":0,"exclusiveMaximum":1},
+    "latitude":{"type":"number","minimum":-90,"maximum":90},"longitude":{"type":"number","minimum":-180,"maximum":180},
+    "radar_distance_km":{"type":"number","minimum":0,"maximum":50},"status":{"enum":["estimated","no_common_valid_layers"]},
+    "layers":{"type":"array","items":{"type":"object","required":["center_m_asl","groundspeed_ms","ground_track_deg","wind_u_ms","wind_v_ms","air_u_ms","air_v_ms","airspeed_ms","heading_deg"],"properties":{
+      "center_m_asl":{"type":"number"},"groundspeed_ms":{"type":"number","minimum":0},"ground_track_deg":{"type":"number","minimum":0,"maximum":360},
+      "wind_u_ms":{"type":"number"},"wind_v_ms":{"type":"number"},"air_u_ms":{"type":"number"},"air_v_ms":{"type":"number"},
+      "airspeed_ms":{"type":"number","minimum":0},"heading_deg":{"type":["number","null"],"minimum":0,"maximum":360}
+    }}}
+  },"$defs":{"hash":{"type":"string","pattern":"^[0-9a-f]{64}$"}}
+}

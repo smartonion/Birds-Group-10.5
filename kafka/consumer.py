@@ -49,6 +49,10 @@ def main():
     if args.max_messages is not None and args.max_messages < 1:
         parser.error("--max-messages must be positive")
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    missing = [key for key in ("POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB")
+               if not os.getenv(key)]
+    if missing:
+        sys.exit(f"Missing {', '.join(missing)}. Copy .env.example to .env or set these variables.")
     stopping = False
 
     def stop(signum, frame):

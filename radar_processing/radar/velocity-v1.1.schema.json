@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "version",
+    "status",
+    "sweeps",
+    "profile_layers_valid",
+    "runtime_dealiased",
+    "runtime_dealias_option",
+    "paired_gates",
+    "median_absolute_residual_ms",
+    "rms_residual_ms",
+    "seconds"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.1"
+    },
+    "status": {
+      "enum": [
+        "paired",
+        "observed_only",
+        "no_measurements"
+      ]
+    },
+    "sweeps": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "sweep",
+          "elevation_deg",
+          "nyquist_ms",
+          "status",
+          "gates",
+          "paired",
+          "outside_nyquist"
+        ],
+        "properties": {
+          "nyquist_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "paired": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "paired_gates": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object",
+  "required":["version","analysis_id","inputs","config","groups"],
+  "properties":{"version":{"const":"1.0"},"analysis_id":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "config":{"type":"object","required":["series","period","schedule","cell_ids","max_gap_minutes","min_fraction"]},
+    "inputs":{"type":"array","items":{"type":"object","required":["result_id","manifest_sha256"]}},
+    "groups":{"type":"array","minItems":1,"items":{"type":"object","required":["period","solar_period","observed_dates","observations","expected_dates","expected_observations","metrics","circular","integrated_hours","observed_transport_cm2_per_km"],
+      "properties":{"observed_dates":{"type":"integer","minimum":0},"observations":{"type":"integer","minimum":0},"integrated_hours":{"type":"number","minimum":0},"observed_transport_cm2_per_km":{"type":["number","null"]},"metrics":{"type":"object","additionalProperties":{"type":"object","required":["value","dates","observations"],"properties":{"value":{"type":"number"},"dates":{"type":"integer","minimum":1},"observations":{"type":"integer","minimum":1}}}}}}}}
+}

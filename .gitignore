@@ -250,4 +250,14 @@ Desktop.ini
 /birdcast-poc/
 private-snapshots/
 *.jsonl
+!/radar_data/**/*.jsonl
 *.har
+
+/.radar-local/
+/.venv-radar/
+mistnet_nexrad.pt
+/radar_processing/results/
+/radar_processing/data/raw/
+/radar_processing/linux-check/
+KLSX[0-9][0-9][0-9][0-9]*_V[0-9][0-9]
+KLSX[0-9][0-9][0-9][0-9]*_V[0-9][0-9].gz

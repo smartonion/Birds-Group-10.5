@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HRRR multi-column movement sensitivity v1.0",
+  "type": "object",
+  "required": ["version","result_id","utc","cycle_utc","valid_times_utc","forecast_fraction","profile_sha256","configuration","configuration_id","wind_id","sources","layers","radar_location","status"],
+  "properties": {
+    "version": {"const":"1.0"},
+    "result_id": {"type":"string","minLength":1},
+    "utc": {"type":"string","format":"date-time"},
+    "cycle_utc": {"type":"string","format":"date-time"},
+    "valid_times_utc":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","format":"date-time"}},
+    "forecast_fraction":{"type":"number","minimum":0,"exclusiveMaximum":1},
+    "radar_location":{"type":"object","required":["latitude","longitude"],"properties":{"latitude":{"type":"number","minimum":-90,"maximum":90},"longitude":{"type":"number","minimum":-180,"maximum":180}}},
+    "profile_sha256":{"$ref":"#/$defs/hash"},
+    "configuration_id":{"$ref":"#/$defs/hash"},
+    "wind_id":{"$ref":"#/$defs/hash"},
+    "configuration":{"type":"object","required":["method","stations","version"],"properties":{"method":{"const":"equal-column-vector-mean"},"stations":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z0-9]{4}$"}},"version":{"const":"1.0"}}},
+    "sources":{"type":"array","minItems":2,"items":{"type":"object","required":["station","latitude","longitude","radar_distance_km","source","source_sha256"],"properties":{"source_sha256":{"$ref":"#/$defs/hash"},"radar_distance_km":{"type":"number","minimum":0,"maximum":50},"source":{"type":"string","format":"uri"},"retrieval_url":{"type":["string","null"],"format":"uri"}}}},
+    "status":{"enum":["estimated","no_common_valid_layers"]},
+    "layers":{"type":"array","items":{"type":"object","required":["center_m_asl","groundspeed_ms","ground_track_deg","wind_u_ms","wind_v_ms","air_u_ms","air_v_ms","airspeed_ms","heading_deg","max_pairwise_heading_difference_deg","max_pairwise_wind_difference_ms","airspeed_range_ms","near_stationary_ground","near_stationary_air"],"properties":{
+      "center_m_asl":{"type":"number"},"groundspeed_ms":{"$ref":"#/$defs/speed"},"ground_track_deg":{"$ref":"#/$defs/bearing"},
+      "wind_u_ms":{"type":"number"},"wind_v_ms":{"type":"number"},"air_u_ms":{"type":"number"},"air_v_ms":{"type":"number"},
+      "airspeed_ms":{"$ref":"#/$defs/speed"},"heading_deg":{"$ref":"#/$defs/bearing"},
+      "max_pairwise_heading_difference_deg":{"type":["number","null"],"minimum":0,"maximum":180},
+      "max_pairwise_wind_difference_ms":{"$ref":"#/$defs/speed"},
+      "airspeed_range_ms":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/speed"}},
+      "near_stationary_ground":{"type":"boolean"},"near_stationary_air":{"type":"boolean"}
+    }}}
+  },
+  "$defs":{"hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},"speed":{"type":"number","minimum":0},"bearing":{"type":["number","null"],"minimum":0,"maximum":360}}
+}

@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!radar_stream/
+!radar_stream/*.py
+!radar_stream/diagnostics.R
+!radar_processing/
+!radar_processing/radar/
+!radar_processing/radar/**
+**/__pycache__/
+**/*.pyc
+!radar_processing/experiments/
+!radar_processing/experiments/hrrr.py
+!radar_data/
+!radar_data/grid_cells.json
+!radar_data/grid_boundaries.geojson

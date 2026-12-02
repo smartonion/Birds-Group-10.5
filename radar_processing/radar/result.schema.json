@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Radar processing result",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "processor_version",
+        "result_id",
+        "scan_id",
+        "station",
+        "utc",
+        "migration_night",
+        "solar_period",
+        "source",
+        "initial_request",
+        "input",
+        "configuration",
+        "dependencies",
+        "implementation",
+        "clutter_mask",
+        "grid_id",
+        "units",
+        "artifacts",
+        "status",
+        "regional",
+        "grid",
+        "coverage",
+        "classified_elevations_deg",
+        "sweep_indices",
+        "segmented_bytes",
+        "effective_vol2bird_options",
+        "timing_s",
+        "warnings"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "processor_version": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "usable",
+            "insufficient"
+          ]
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{3}[0-9]{8}_[0-9]{6}_V[0-9]{2}$"
+        },
+        "station": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{3}$"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string"
+        },
+        "result_id": {
+          "type": "string",
+          "pattern": "_V[0-9]{2}-[0-9a-f]{24}$"
+        },
+        "migration_night": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "solar_period": {
+          "enum": [
+            "day",
+            "night",
+            "transition",
+            "polar"
+          ]
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "scan_id",
+            "station",
+            "utc",
+            "header_utc",
+            "bytes",
+            "sha256",
+            "frames",
+            "gzip"
+          ],
+          "properties": {
+            "scan_id": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]{3}[0-9]{8}_[0-9]{6}_V[0-9]{2}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "header_utc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gzip": {
+              "type": "boolean"
+            }
+          }
+        },
+        "grid": {
+          "type": "object",
+          "required": [
+            "crs",
+            "extent_m",
+            "rows",
+            "columns",
+            "spacing_m",
+            "longitude",
+            "latitude",
+            "antenna_m_asl"
+          ],
+          "properties": {
+            "crs": {
+              "type": "string"
+            },
+            "extent_m": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              }
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "spacing_m": {
+              "type": "number"
+            },
+            "longitude": {
+              "type": "number"
+            },
+            "latitude": {
+              "type": "number"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "required": [
+            "total",
+            "eligible",
+            "before_clutter",
+            "retained",
+            "retained_km2"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eligible": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "before_clutter": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retained": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retained_km2": {
+              "type": "number"
+            }
+          }
+        },
+        "units": {
+          "type": "object",
+          "required": [
+            "raster",
+            "regional"
+          ],
+          "properties": {}
+        },
+        "configuration": {
+          "type": "object",
+          "required": [
+            "layers",
+            "grid_m",
+            "min_range_km",
+            "max_range_km",
+            "min_overlap",
+            "aggregate_6km"
+          ],
+          "properties": {}
+        },
+        "dependencies": {
+          "type": "object",
+          "required": [
+            "R",
+            "packages",
+            "platform",
+            "geospatial",
+            "sha256"
+          ],
+          "properties": {}
+        },
+        "clutter_mask": {
+          "type": "object",
+          "required": [
+            "status",
+            "station"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "applied",
+                "unavailable"
+              ]
+            }
+          }
+        },
+        "regional": {
+          "type": "object",
+          "required": [
+            "vir",
+            "rtr",
+            "ff",
+            "dd",
+            "u",
+            "v",
+            "height"
+          ],
+          "properties": {
+            "vir": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rtr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ff": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "dd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "u": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "v": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "height": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "artifacts": {
+          "type": "object",
+          "required": [
+            "profile.csv",
+            "regional.json",
+            "diagnostics.tif",
+            "vir_3km.tif"
+          ],
+          "properties": {},
+          "propertyNames": {
+            "enum": [
+              "profile.csv",
+              "regional.json",
+              "diagnostics.tif",
+              "vir_3km.tif",
+              "vir_6km.tif"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "bytes",
+              "sha256"
+            ],
+            "properties": {
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "aggregate_6km": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "artifacts": {
+                "required": [
+                  "vir_6km.tif"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "status",
+        "source",
+        "error_type",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "status": {
+          "const": "technical_failure"
+        },
+        "source": {
+          "type": "string"
+        },
+        "error_type": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

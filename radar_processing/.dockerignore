@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!requirements.txt
+!environment/
+!environment/**
+!radar/
+!radar/**
+!experiments/
+!experiments/hrrr.py
+**/__pycache__/
+
