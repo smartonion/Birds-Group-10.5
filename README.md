@@ -91,7 +91,29 @@ See `KAFKA_DATA.md` for the records PostgreSQL receives and the fields Grafana c
 
 The four topics under `klsx.fixture.` and `klsx.real.` are `radar.jobs` (work), `radar.results` (scans and historical summaries), `processing.events` (attempts, timing and coverage) and `radar.dead_letter` (rejections).
 
-Radar uses files and a SQLite index. Set `RADAR_PERSISTENCE=module:factory` to connect radar storage. The factory takes settings and implements the four `persist_*` methods in `radar_stream/storage.py` for both direct and Kafka replay. Commit before returning, key scans by `result_id`, separate real and synthetic records, and preserve nulls. Units and quality flags are in `radar_processing/docs/CONTRACTS.md`.
+By default radar uses files and a SQLite index. To store radar in PostgreSQL, start PostgreSQL, apply the schema (see the end of this README for an existing volume) and select the PostgreSQL adapter in `.env` or the terminal running replay or storage.
+
+```sh
+docker compose up -d --wait postgres
+RADAR_PERSISTENCE=database.radar_store:PostgresPersistence python -m radar_stream replay --direct --start 2025-10-18 --end 2025-10-18
+```
+
+In PowerShell, run `$env:RADAR_PERSISTENCE = "database.radar_store:PostgresPersistence"` first. Running it twice still gives 22 results, 23 attempts, 440 altitude rows, 64,152 cells at 3 km and 16,038 at 6 km. The adapter (`database/radar_store.py`) writes these tables, keyed by `dataset` (`fixture` or `real`) and `result_id`:
+
+| Table or view | Contents |
+| --- | --- |
+| `radar_results` | One row per scan: regional `vir`, `rtr`, `ff`, `dd`, `u`, `v`, height, coverage, quality, and the full scan as JSONB |
+| `radar_cells` | VIR per result and cell at 3 km and 6 km (`grid_m`) |
+| `radar_grid_cells` | Cell centres and GeoJSON polygons |
+| `radar_vertical_profile`, `radar_radial_velocity` | 20 altitude layers per scan, and Doppler diagnostics |
+| `radar_wind_profiles`, `radar_wind_layers` | Optional wind estimate per scan |
+| `radar_processing_events` | Every job state, including failed attempts |
+| `radar_historical_summaries` | Nightly, monthly, seasonal and annual summaries |
+| `radar_timeseries` (view) | Grafana time series, one row per result |
+| `radar_map` (view) | Grafana map, one row per result and cell with latitude and longitude. Filter on `radar_valid` |
+| `radar_history_metrics` (view) | One row per summary and metric, such as `regional.vir` |
+
+`python -m pytest -q` also tests the adapter in a temporary schema when PostgreSQL is reachable, and skips it otherwise. Units and quality flags are in `radar_processing/docs/CONTRACTS.md`.
 
 For radar and wind summaries, run `python -m radar_stream history --help`.
 

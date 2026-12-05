@@ -1,6 +1,6 @@
 # Kafka data for PostgreSQL and Grafana
 
-KLSX weather radar is the primary feed. Radar currently uses files and SQLite. To store it in PostgreSQL, connect an adapter implementing the four methods below. [Complete synthetic scan](radar_data/example_scan.json) · [Radar fixtures and grid](radar_data/)
+KLSX weather radar is the primary feed. Radar uses files and SQLite by default. Set `RADAR_PERSISTENCE=database.radar_store:PostgresPersistence` to store it in PostgreSQL with the four methods below. The tables and Grafana views are in `database/schema.sql`. [Complete synthetic scan](radar_data/example_scan.json) · [Radar fixtures and grid](radar_data/)
 
 ## What Kafka publishes
 

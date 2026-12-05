@@ -3,6 +3,8 @@
 !radar_stream/
 !radar_stream/*.py
 !radar_stream/diagnostics.R
+!database/
+!database/radar_store.py
 !radar_processing/
 !radar_processing/radar/
 !radar_processing/radar/**
