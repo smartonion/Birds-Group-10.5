@@ -91,14 +91,15 @@ See `KAFKA_DATA.md` for the records PostgreSQL receives and the fields Grafana c
 
 The four topics under `klsx.fixture.` and `klsx.real.` are `radar.jobs` (work), `radar.results` (scans and historical summaries), `processing.events` (attempts, timing and coverage) and `radar.dead_letter` (rejections).
 
-By default radar uses files and a SQLite index. To store radar in PostgreSQL, start PostgreSQL, apply the schema (see the end of this README for an existing volume) and select the PostgreSQL adapter in `.env` or the terminal running replay or storage.
+By default radar uses files and SQLite. Copy `.env.example` to `.env` and uncomment `RADAR_PERSISTENCE=database.radar_store:PostgresPersistence` there. From the repository root, start PostgreSQL, apply the schema to a new or existing volume, and try the synthetic radar sample.
 
 ```sh
 docker compose up -d --wait postgres
-RADAR_PERSISTENCE=database.radar_store:PostgresPersistence python -m radar_stream replay --direct --start 2025-10-18 --end 2025-10-18
+docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -1 -f /docker-entrypoint-initdb.d/schema.sql'
+python -m radar_stream replay --direct --start 2025-10-18 --end 2025-10-18
 ```
 
-In PowerShell, run `$env:RADAR_PERSISTENCE = "database.radar_store:PostgresPersistence"` first. Running it twice still gives 22 results, 23 attempts, 440 altitude rows, 64,152 cells at 3 km and 16,038 at 6 km. The adapter (`database/radar_store.py`) writes these tables, keyed by `dataset` (`fixture` or `real`) and `result_id`:
+Running it twice still gives 22 results, 23 attempts, 440 altitude rows, 64,152 cells at 3 km and 16,038 at 6 km. With the same adapter selected, `python -m radar_stream --dataset real storage` stores real Kafka results. Radar tables and views include:
 
 | Table or view | Contents |
 | --- | --- |
@@ -112,6 +113,9 @@ In PowerShell, run `$env:RADAR_PERSISTENCE = "database.radar_store:PostgresPersi
 | `radar_timeseries` (view) | Grafana time series, one row per result |
 | `radar_map` (view) | Grafana map, one row per result and cell with latitude and longitude. Filter on `radar_valid` |
 | `radar_history_metrics` (view) | One row per summary and metric, such as `regional.vir` |
+| `radar_light_by_cell` (view) | One row per 3 km map cell and result, with matching annual VIIRS point radiance when available |
+
+For real maps, filter on `dataset = 'real' AND radar_valid`. Lighting must fall inside the cell and use the annual `viirs_YYYY` layer for the migration night's year. The BirdCast view `bird_light_by_night` uses the configured region label and the same year rule. Both views keep unmatched rows with NULL radiance, separate real and synthetic inputs, and choose the most recently fetched matching point. The fetch timestamp records when the API was called. Annual radiance describes background lighting for that year.
 
 `python -m pytest -q` also tests the adapter in a temporary schema when PostgreSQL is reachable, and skips it otherwise. Units and quality flags are in `radar_processing/docs/CONTRACTS.md`.
 
@@ -211,4 +215,4 @@ docker compose up -d --wait postgres grafana
 
 Open http://127.0.0.1:3000 and sign in with `GRAFANA_ADMIN_USER` and `GRAFANA_ADMIN_PASSWORD` from `.env`. The **BirdCast → BirdCast Migration Demo** dashboard reads `bird_migration` and opens on the synthetic sample night (`2030-10-14` America/Chicago). For real data, change the time picker to the nights you downloaded.
 
-Grafana listens on `localhost:3000` (`GRAFANA_PORT`) and reaches PostgreSQL at `postgres:5432`. If you change `POSTGRES_PASSWORD` in `.env`, update `grafana/provisioning/datasources/postgres.yml` to match.
+Grafana listens on `localhost:3000` (`GRAFANA_PORT`) and reaches PostgreSQL at `postgres:5432` using the PostgreSQL settings from `.env`.

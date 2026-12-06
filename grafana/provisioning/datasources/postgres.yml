@@ -5,12 +5,11 @@ datasources:
     type: postgres
     access: proxy
     url: postgres:5432
-    # Credentials match .env.example; keep in sync if you change POSTGRES_* in .env.
-    user: birds
+    user: $POSTGRES_USER
     secureJsonData:
-      password: birds_local_demo_only
+      password: $POSTGRES_PASSWORD
     jsonData:
-      database: birds
+      database: $POSTGRES_DB
       sslmode: disable
       postgresVersion: 1600
     isDefault: true

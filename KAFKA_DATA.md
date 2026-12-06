@@ -28,7 +28,7 @@ Result messages carry `artifact_ref` and `sha256`. Share `RADAR_ARTIFACT_ROOT` a
 | `wind_profile` | Optional wind estimate. Key by result and `wind_id` when available. Layers give altitude, `wind_u_ms`, `wind_v_ms`, `airspeed_ms` and `heading_deg`. |
 | `processing_job` | The attempt that produced the result, including `job_id`, `attempt` and stage timings. The processing event stream also records failed attempts. |
 
-For Grafana, expose two SQL views. Give the time-series view one row per result and the map view one row per result and cell. Include `station`, `result_id`, `utc` (`TIMESTAMPTZ`) and `synthetic` in both. Upsert within each dataset and preserve missing values as SQL `NULL`. [Measurement definitions](radar_processing/docs/CONTRACTS.md)
+Grafana can query `radar_timeseries` for one row per result or `radar_map` for one row per result and cell. Both include station, result ID, UTC, dataset and synthetic status. For real maps, select `dataset = 'real' AND radar_valid`. The `radar_light_by_cell` view adds the latest matching annual VIIRS point to each 3 km row. The point must be inside the cell and its layer year must match the migration night. Missing radiance stays NULL. [Measurement definitions](radar_processing/docs/CONTRACTS.md)
 
 ## Verify the integration
 

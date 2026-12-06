@@ -7,9 +7,7 @@ CREATE TABLE IF NOT EXISTS bird_migration (
     ground_speed_mph   DOUBLE PRECISION CHECK (ground_speed_mph >= 0),
     direction_deg      DOUBLE PRECISION CHECK (direction_deg BETWEEN 0 AND 360),
     mean_height_ft_agl DOUBLE PRECISION CHECK (mean_height_ft_agl >= 0),
-    ingested_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-
-    UNIQUE (region, observed_at)
+    ingested_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE INDEX IF NOT EXISTS bird_migration_observed_at_idx
@@ -20,6 +18,10 @@ ALTER TABLE bird_migration
     ADD COLUMN IF NOT EXISTS high BOOLEAN,
     ADD COLUMN IF NOT EXISTS is_synthetic BOOLEAN GENERATED ALWAYS AS
         (starts_with(observation_id, 'synthetic:')) STORED;
+
+CREATE UNIQUE INDEX IF NOT EXISTS bird_migration_region_time_dataset_idx
+    ON bird_migration (region, observed_at, is_synthetic);
+ALTER TABLE bird_migration DROP CONSTRAINT IF EXISTS bird_migration_region_observed_at_key;
 
 CREATE TABLE IF NOT EXISTS light_pollution (
     snapshot_id      TEXT PRIMARY KEY,
@@ -49,10 +51,8 @@ CREATE INDEX IF NOT EXISTS light_pollution_fetched_at_idx
 ALTER TABLE light_pollution
     ADD COLUMN IF NOT EXISTS label TEXT;
 
-ALTER TABLE light_pollution
-    DROP COLUMN IF EXISTS region;
-
-DROP INDEX IF EXISTS light_pollution_region_idx;
+ALTER TABLE light_pollution ADD COLUMN IF NOT EXISTS is_synthetic BOOLEAN
+    GENERATED ALWAYS AS (starts_with(snapshot_id, 'synthetic:')) STORED;
 
 -- KLSX weather radar (written by database/radar_store.py; see KAFKA_DATA.md).
 -- `dataset` is 'fixture' or 'real'. Rows upsert within a dataset and missing values stay NULL.
@@ -220,7 +220,7 @@ CREATE TABLE IF NOT EXISTS radar_wind_layers (
 
 -- Every job state change, including failed attempts that never produced a result.
 CREATE TABLE IF NOT EXISTS radar_processing_events (
-    event_id         TEXT PRIMARY KEY,
+    event_id         TEXT NOT NULL,
     dataset          TEXT NOT NULL,
     synthetic        BOOLEAN NOT NULL,
     state            TEXT NOT NULL,
@@ -239,8 +239,19 @@ CREATE TABLE IF NOT EXISTS radar_processing_events (
     error            TEXT,
     published_at     TIMESTAMPTZ,
     event            JSONB NOT NULL,
-    ingested_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+    ingested_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (dataset, event_id)
 );
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_constraint
+               WHERE conrelid = 'radar_processing_events'::regclass AND contype = 'p'
+                 AND pg_get_constraintdef(oid) = 'PRIMARY KEY (event_id)') THEN
+        ALTER TABLE radar_processing_events DROP CONSTRAINT radar_processing_events_pkey,
+            ADD PRIMARY KEY (dataset, event_id);
+    END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS radar_processing_events_job_idx ON radar_processing_events (job_id, attempt);
 CREATE INDEX IF NOT EXISTS radar_processing_events_utc_idx ON radar_processing_events (utc);
@@ -306,12 +317,45 @@ INSERT INTO locations (birdcast_region, label)
 VALUES ('US-MO-510', 'St. Louis City')
 ON CONFLICT DO NOTHING;
 
--- Grafana: bird counts and speed per observation, next to light radiance for the same location.
--- light_pollution can hold several snapshots per label; each one repeats the bird rows.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'light_pollution'::regclass
+               AND attname = 'region' AND NOT attisdropped) THEN
+        ALTER TABLE light_pollution ALTER COLUMN region DROP NOT NULL;
+        UPDATE light_pollution p SET label = l.label FROM locations l
+        WHERE p.label IS NULL AND p.region = l.birdcast_region;
+    END IF;
+END $$;
+
 CREATE OR REPLACE VIEW bird_light_by_night AS
 SELECT b.night, b.observed_at, b.region AS birdcast_region, l.label, b.birds_aloft,
        b.ground_speed_mph, b.direction_deg, b.mean_height_ft_agl, b.high,
-       p.radiance_value, p.fetched_at AS light_fetched_at, p.query_layer
+       p.radiance_value, p.fetched_at AS light_fetched_at, p.query_layer,
+       b.observation_id, b.is_synthetic
 FROM bird_migration b
-JOIN locations l ON l.birdcast_region = b.region
-JOIN light_pollution p ON p.label = l.label;
+LEFT JOIN locations l ON l.birdcast_region = b.region
+LEFT JOIN LATERAL (
+    SELECT radiance_value, fetched_at, query_layer FROM light_pollution
+    WHERE label = l.label AND is_synthetic = b.is_synthetic AND query_type = 'point'
+      AND query_layer = 'viirs_' || to_char(b.night, 'YYYY')
+    ORDER BY fetched_at DESC, snapshot_id LIMIT 1
+) p ON true;
+
+CREATE OR REPLACE VIEW radar_light_by_cell AS
+WITH points AS (
+    SELECT DISTINCT ON (g.cell_id, p.query_layer, p.is_synthetic)
+           g.cell_id, p.query_layer, p.is_synthetic, p.label, p.longitude, p.latitude,
+           p.radiance_value, p.fetched_at
+    FROM light_pollution p
+    JOIN radar_grid_cells g ON g.grid_m = 3000
+       AND point(p.longitude, p.latitude) <@
+           translate((g.boundary->'coordinates'->0)::text, '[]', '()')::polygon
+    WHERE p.query_type = 'point' AND p.query_layer ~ '^viirs_[0-9]{4}$'
+    ORDER BY g.cell_id, p.query_layer, p.is_synthetic, p.fetched_at DESC, p.snapshot_id
+)
+SELECT m.*, p.label AS light_location, p.longitude AS light_longitude, p.latitude AS light_latitude,
+       p.radiance_value, p.query_layer, p.fetched_at AS light_fetched_at
+FROM radar_map m
+LEFT JOIN points p ON p.cell_id = m.cell_id AND p.is_synthetic = m.synthetic
+    AND p.query_layer = 'viirs_' || to_char(m.migration_night, 'YYYY')
+WHERE m.grid_m = 3000;

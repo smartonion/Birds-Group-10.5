@@ -59,8 +59,14 @@ def connect():
 
 
 def copy_rows(cur, table, columns, rows):
+    center_index = columns.index("center_m_asl") if "center_m_asl" in columns else None
     with cur.copy(f"COPY {table} ({', '.join(columns)}) FROM STDIN") as copy:
         for row in rows:
+            if center_index is not None:
+                height = row[center_index]
+                if isinstance(height, float) and height.is_integer():
+                    row = list(row)
+                    row[center_index] = int(height)
             copy.write_row(row)
 
 
@@ -108,7 +114,8 @@ class PostgresPersistence:
         wind = bundle.get("wind_profile")
         has_wind = bool(wind and wind.get("wind_id"))
         with self.db.transaction(), self.db.cursor() as cur:
-            cur.execute("SELECT 1 FROM radar_results WHERE dataset = %s AND result_id = %s FOR UPDATE", key)
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"{self.dataset}:{rid}",))
+            cur.execute("SELECT 1 FROM radar_results WHERE dataset = %s AND result_id = %s", key)
             # Like the file backend: a redelivery without a wind estimate keeps the stored result,
             # and a later bundle carrying a wind estimate replaces it.
             if cur.fetchone():
@@ -165,9 +172,9 @@ class PostgresPersistence:
 
     def persist_processing_event(self, event):
         with self.db.transaction(), self.db.cursor() as cur:
-            upsert(cur, "radar_processing_events", ("event_id",), {
-                "event_id": event["event_id"], "dataset": event.get("dataset", self.dataset),
-                "synthetic": event.get("synthetic", self.synthetic), "state": event["state"],
+            upsert(cur, "radar_processing_events", ("dataset", "event_id"), {
+                "event_id": event["event_id"], "dataset": self.dataset,
+                "synthetic": self.synthetic, "state": event["state"],
                 **{c: event.get(c) for c in EVENT_COLUMNS}, "event": event,
             })
 
