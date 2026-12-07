@@ -1,0 +1,291 @@
+{
+  "annotations": { "list": [] },
+  "description": "KLSX weather radar results stored in PostgreSQL by the Kafka storage consumer (radar_stream storage with RADAR_PERSISTENCE=database.radar_postgres:factory).",
+  "editable": true,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "description": "Bird density (VIR) in each radar grid cell for the scan picked above. Only cells the radar measured are drawn. White circles are light pollution readings.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "continuous-YlRd" },
+          "decimals": 1,
+          "min": 0,
+          "unit": "cm²/km²"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 16, "w": 14, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {
+        "basemap": { "config": {}, "name": "Basemap", "type": "default" },
+        "controls": { "mouseWheelZoom": true, "showAttribution": true, "showZoom": true },
+        "layers": [
+          {
+            "config": {
+              "showLegend": true,
+              "style": {
+                "color": { "field": "VIR" },
+                "opacity": 0.75,
+                "size": { "fixed": 6 },
+                "symbol": { "fixed": "img/icons/marker/square.svg", "mode": "fixed" }
+              }
+            },
+            "filterData": { "id": "byRefId", "options": "A" },
+            "location": { "latitude": "latitude", "longitude": "longitude", "mode": "coords" },
+            "name": "Bird density (VIR)",
+            "tooltip": true,
+            "type": "markers"
+          },
+          {
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": { "fixed": "white" },
+                "opacity": 0.9,
+                "size": { "fixed": 12 },
+                "symbol": { "fixed": "img/icons/marker/circle.svg", "mode": "fixed" },
+                "text": { "field": "Location", "fixed": "", "mode": "field" },
+                "textConfig": { "fontSize": 12, "offsetX": 0, "offsetY": -18, "textAlign": "center", "textBaseline": "middle" }
+              }
+            },
+            "filterData": { "id": "byRefId", "options": "B" },
+            "location": { "latitude": "latitude", "longitude": "longitude", "mode": "coords" },
+            "name": "Light pollution",
+            "tooltip": true,
+            "type": "markers"
+          }
+        ],
+        "tooltip": { "mode": "details" },
+        "view": { "allLayers": true, "id": "coords", "lat": 38.69, "lon": -90.68, "zoom": 8 }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT latitude, longitude, vir AS \"VIR\", support AS \"Support\", cell_id AS \"Cell\"\nFROM radar_cell_map\nWHERE result_id = '$scan' AND grid_m = $grid AND radar_valid AND vir IS NOT NULL",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (label) label AS \"Location\", latitude, longitude, COALESCE(radiance_value, mean_value) AS \"Radiance (nW/cm²/sr)\"\nFROM light_pollution\nORDER BY label, fetched_at DESC",
+          "refId": "B"
+        }
+      ],
+      "title": "Bird density by grid cell — $grid m cells",
+      "type": "geomap"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "text", "value": null } ] }
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "VIR" }, "properties": [ { "id": "unit", "value": "cm²/km²" }, { "id": "decimals", "value": 1 } ] },
+          { "matcher": { "id": "byName", "options": "Ground speed" }, "properties": [ { "id": "unit", "value": "velocityms" }, { "id": "decimals", "value": 1 } ] },
+          { "matcher": { "id": "byName", "options": "Direction" }, "properties": [ { "id": "unit", "value": "degree" }, { "id": "decimals", "value": 0 } ] },
+          { "matcher": { "id": "byName", "options": "Mean height" }, "properties": [ { "id": "unit", "value": "lengthm" }, { "id": "decimals", "value": 0 } ] }
+        ]
+      },
+      "gridPos": { "h": 5, "w": 10, "x": 14, "y": 0 },
+      "id": 2,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT vir AS \"VIR\", ff AS \"Ground speed\", dd AS \"Direction\", height_m AS \"Mean height\"\nFROM radar_scan_series WHERE result_id = '$scan'",
+          "refId": "A"
+        }
+      ],
+      "title": "Selected scan (regional)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "description": "Bird density (eta) in each 200 m altitude layer for the selected scan. Empty layers had no usable measurement.",
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "orange", "mode": "fixed" },
+          "custom": { "fillOpacity": 70, "lineWidth": 0 },
+          "decimals": 1,
+          "unit": "cm²/km³"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 11, "w": 10, "x": 14, "y": 5 },
+      "id": 3,
+      "options": {
+        "barWidth": 0.85,
+        "legend": { "displayMode": "list", "placement": "bottom", "showLegend": false },
+        "orientation": "horizontal",
+        "showValue": "never",
+        "tooltip": { "mode": "single" },
+        "xField": "Altitude"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT center_m_asl::int || ' m' AS \"Altitude\", eta AS \"Density (eta)\"\nFROM radar_vertical_profile WHERE result_id = '$scan'\nORDER BY center_m_asl DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Altitude profile (selected scan)",
+      "type": "barchart"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "description": "Regional bird density (VIR) and traffic rate (RTR) for every scan in the time range.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "pointSize": 6, "showPoints": "always", "spanNulls": false },
+          "decimals": 1
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "VIR" }, "properties": [ { "id": "unit", "value": "cm²/km²" } ] },
+          { "matcher": { "id": "byName", "options": "RTR" }, "properties": [ { "id": "unit", "value": "cm²/km/h" }, { "id": "custom.axisPlacement", "value": "right" } ] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 16 },
+      "id": 4,
+      "options": {
+        "legend": { "calcs": ["max", "mean"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT utc AS time, vir AS \"VIR\", rtr AS \"RTR\"\nFROM radar_scan_series WHERE $__timeFilter(utc)\nORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Bird density and traffic over time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 0, "lineWidth": 2, "pointSize": 6, "showPoints": "always", "spanNulls": false },
+          "decimals": 1
+        },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Ground speed" }, "properties": [ { "id": "unit", "value": "velocityms" } ] },
+          { "matcher": { "id": "byName", "options": "Direction" }, "properties": [ { "id": "unit", "value": "degree" }, { "id": "custom.axisPlacement", "value": "right" }, { "id": "min", "value": 0 }, { "id": "max", "value": 360 }, { "id": "custom.drawStyle", "value": "points" } ] }
+        ]
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 16 },
+      "id": 5,
+      "options": {
+        "legend": { "calcs": ["mean"], "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "tooltip": { "mode": "multi" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT utc AS time, ff AS \"Ground speed\", dd AS \"Direction\"\nFROM radar_scan_series WHERE $__timeFilter(utc)\nORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Flight speed and direction over time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "postgres", "uid": "birds-pg" },
+      "description": "Every processing attempt in the time range, including failures, from the Kafka processing.events topic.",
+      "fieldConfig": {
+        "defaults": { "custom": { "align": "auto", "cellOptions": { "type": "auto" } } },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "State" },
+            "properties": [
+              { "id": "custom.cellOptions", "value": { "type": "color-text" } },
+              { "id": "mappings", "value": [ { "type": "value", "options": {
+                "completed": { "color": "green", "index": 0 },
+                "failed_attempt": { "color": "orange", "index": 1 },
+                "terminal_failure": { "color": "red", "index": 2 } } } ] }
+            ]
+          },
+          { "matcher": { "id": "byName", "options": "Seconds" }, "properties": [ { "id": "decimals", "value": 1 } ] }
+        ]
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 25 },
+      "id": 6,
+      "options": { "cellHeight": "sm", "showHeader": true },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "birds-pg" },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT utc AS \"Scan time\", scan_id AS \"Scan\", attempt AS \"Attempt\", state AS \"State\", elapsed_s AS \"Seconds\", error AS \"Error\"\nFROM radar_processing_event WHERE $__timeFilter(utc)\nORDER BY utc DESC, attempt DESC",
+          "refId": "A"
+        }
+      ],
+      "title": "Processing attempts",
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["radar", "klsx"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": { "type": "postgres", "uid": "birds-pg" },
+        "definition": "",
+        "label": "Scan",
+        "name": "scan",
+        "options": [],
+        "query": "SELECT to_char(utc AT TIME ZONE 'America/Chicago', 'YYYY-MM-DD HH24:MI') || ' CT · ' || status AS __text, result_id AS __value FROM radar_scan WHERE $__timeFilter(utc) ORDER BY utc DESC",
+        "refresh": 2,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "3 km", "value": "3000" },
+        "label": "Grid",
+        "name": "grid",
+        "options": [
+          { "selected": true, "text": "3 km", "value": "3000" },
+          { "selected": false, "text": "6 km", "value": "6000" }
+        ],
+        "query": "3 km : 3000, 6 km : 6000",
+        "type": "custom"
+      }
+    ]
+  },
+  "time": { "from": "2025-10-18T00:00:00.000Z", "to": "2025-10-18T08:00:00.000Z" },
+  "timepicker": {},
+  "timezone": "America/Chicago",
+  "title": "KLSX Radar",
+  "uid": "klsx-radar",
+  "version": 1
+}
