@@ -15,6 +15,8 @@ from .contracts import (
     timestamp,
     validate_bundle,
     validate_grid,
+    validate_lighting,
+    validate_wind,
 )
 
 
@@ -53,6 +55,24 @@ class FilePersistence:
             self.record("result", rid, ref, keep_existing=not (wind and wind.get("wind_id")))
             if wind and wind.get("wind_id"):
                 self.record("wind", [rid, wind["wind_id"]], ref)
+
+    def persist_lighting(self, bundle):
+        ref = self.artifacts.put("lighting", bundle)
+        with self.db:
+            period = [bundle["station"],bundle["period_kind"],bundle["period"]]
+            old = json.dumps(period,separators=(",",":"))
+            legacy = self.db.execute("SELECT artifact FROM receipts WHERE kind='lighting' AND identity=?", (old,)).fetchone()
+            if legacy:
+                path = legacy[0]
+                previous = self.artifacts.get("lighting", dict(artifact_ref=path,sha256=path.split("/")[-1].split(".")[0]))
+                new = json.dumps(period+[previous["product"],previous["collection"]],separators=(",",":"))
+                self.db.execute("UPDATE receipts SET identity=? WHERE kind='lighting' AND identity=?", (new,old))
+            self.record("lighting", period+[bundle["product"],bundle["collection"]], ref)
+
+    def persist_wind(self, wind):
+        ref = self.artifacts.put("wind",wind)
+        with self.db:
+            self.record("wind_profile",[wind["result_id"],wind["wind_id"]],ref)
 
     def persist_processing_event(self, event):
         ref = self.artifacts.put("operation", event)
@@ -121,7 +141,7 @@ class Storage:
                 event["dataset"] == self.cfg.dataset and event["synthetic"] is self.cfg.synthetic,
                 "Incompatible dataset",
             )
-            if kind == "radar_result":
+            if kind in ("radar_result", "grid_lighting"):
                 receipt = event["grid"]
                 require(receipt["sha256"] == GRID_SHA256, "Unknown canonical grid geometry")
                 info = self.artifacts.path("grid", receipt).stat()
@@ -129,6 +149,16 @@ class Storage:
                 if self.grids.get(receipt["sha256"]) != version:
                     grid = self.artifacts.get("grid", receipt)
                     validate_grid(grid)
+            if kind == "grid_lighting":
+                body = self.artifacts.get("lighting", event)
+                validate_lighting(body, self.cfg.synthetic)
+                action = p.persist_lighting
+            elif kind == "wind_profile":
+                body = self.artifacts.get("wind",event)
+                validate_wind(body,self.cfg.synthetic)
+                require(body["result_id"]==event["result_id"],"Wind result mismatch")
+                action = p.persist_wind
+            elif kind == "radar_result":
                 body = self.artifacts.get("result", event)
                 validate_bundle(body, self.cfg.synthetic)
                 scan = body["radar_scan"]

@@ -13,6 +13,7 @@ import pytest
 from database import radar_store
 from kafka.light_consumer import UPSERT, snapshot_to_row
 from radar_stream.common import REPO, Artifacts, Settings
+from radar_stream.contracts import load_grid
 from radar_stream.replay import replay
 from radar_stream.storage import Storage
 
@@ -79,6 +80,37 @@ def test_redelivery_without_wind_keeps_stored_wind(store):
     assert wind == bundle["wind_profile"]["wind_id"] and cells == 2916 + 729
 
 
+def test_observatory_views_on_fixture_replay(store):
+    cfg, adapter = store
+    artifacts = Artifacts(cfg.root)
+    storage = Storage(cfg, artifacts, adapter)
+    events = []
+    replay(cfg, artifacts, lambda role, key, event: events.append(event), limit=1)
+    for event in events:
+        storage(event)
+    event = events[-1]
+    observation = event["observation"]
+    bundle = artifacts.get("result", event)
+    assert observation == bundle["radar_scan"]["observation"]
+    from radar_stream.observatory import extend_bundle
+    assert extend_bundle(bundle) == artifacts.get("result", event)
+    assert adapter.db.execute("""
+        SELECT bird_activity, ground_speed_kmh, travel_direction, radar_coverage_pct FROM bird_activity
+    """).fetchone() == tuple(observation[k] for k in (
+        "bird_activity", "ground_speed_kmh", "travel_direction", "radar_coverage_pct"))
+    for kind in ("daily", "monthly"):
+        assert adapter.db.execute("""
+            SELECT count(*),count(distinct cell_id),count(radiance),count(high_radiance_high_activity)
+            FROM birds_and_lights(%s)
+        """, (kind,)).fetchone() == (3645, 3645, 0, 0)
+    summary = json.loads((cfg.fixtures / "historical_summaries.json").read_bytes())[0]
+    adapter.persist_historical_summary(summary)
+    assert adapter.db.execute("""
+        SELECT period_start,average_bird_activity,flight_speed_by_altitude_kmh FROM bird_history
+    """).fetchone() == (date.fromisoformat(summary["period"]), summary["average_bird_activity"],
+                        summary["flight_speed_by_altitude_kmh"])
+
+
 def test_historical_summary_upserts_and_flattens_metrics(store):
     cfg, persistence = store
     summary = json.loads((cfg.fixtures / "historical_summaries.json").read_bytes())[0]
@@ -92,6 +124,58 @@ def test_historical_summary_upserts_and_flattens_metrics(store):
     ).fetchone()[0]
     assert (total, observations) == (1, summary["observations"] + 1)
     assert vir == summary["metrics"]["regional.vir"]["value"]
+
+
+def test_grid_lighting_first_replay_and_dataset_separation(store):
+    cfg, adapter = store
+    artifacts = Artifacts(cfg.root)
+    storage = Storage(cfg, artifacts, adapter)
+    grid = load_grid(cfg.fixtures)
+    bundle = json.loads((cfg.fixtures / "example_scan.json").read_bytes())
+    night = date.fromisoformat(bundle["radar_scan"]["migration_night"])
+    from datetime import timedelta
+    lighting = dict(station="KLSX", period_kind="daily", migration_night=str(night),
+                    period=str(night+timedelta(days=1)), product="VNP46A2", collection="002",
+                    synthetic=True, provenance={"source":"test"}, cells=[
+                        dict(cell_id=c["cell_id"],grid_id=c["grid_id"],grid_m=c["grid_m"],
+                             area_m2=c["grid_m"]**2,valid_area_fraction=1.,radiance=0.)
+                        for c in grid["cells"]])
+    event = dict(event_type="grid_lighting",dataset="fixture",synthetic=True,grid=artifacts.put("grid",grid),
+                 **artifacts.put("lighting",lighting))
+    storage(event)
+    adapter.persist_radar_result(bundle)
+    storage(event)
+    assert adapter.db.execute("""SELECT count(*),count(radiance),max(radiance) FROM klsx_paired_lighting('daily')
+                               WHERE dataset='fixture'""").fetchone() == (3645,3645,0.)
+    assert adapter.db.execute("SELECT count(radiance) FROM klsx_paired_lighting('monthly')").fetchone() == (0,)
+    assert adapter.db.execute("SELECT count(*) FROM klsx_lighting_map WHERE dataset='real'").fetchone() == (0,)
+    noaa = dict(lighting,product="VJ146A2",provenance={"method":"direct-clear-snowfree-equal-area-v1"})
+    adapter.persist_lighting(noaa)
+    next_day = dict(noaa,migration_night=noaa["period"],period=str(night+timedelta(days=2)),
+                    cells=[dict(r,radiance=2.0) for r in noaa["cells"]])
+    next_day["cells"][0]["valid_area_fraction"] = 0.5
+    adapter.persist_lighting(next_day)
+    adapter.persist_lighting(next_day)
+    assert adapter.db.execute("SELECT count(*),count(distinct product) FROM lighting_map").fetchone()==(3*3645,2)
+    assert adapter.db.execute("SELECT count(*),min(product) FROM birds_and_lights").fetchone()==(3645,"VJ146A2")
+    assert adapter.db.execute("""SELECT count(radiance_change),min(radiance_change),max(radiance_change)
+        FROM daily_radiance_change WHERE product='VJ146A2' AND period=%s""",(next_day["period"],)).fetchone()==(3644,2.,2.)
+
+
+def test_wind_before_radar_and_redelivery(store):
+    cfg,adapter = store
+    bundle = json.loads((cfg.fixtures/"example_scan.json").read_bytes())
+    wind = dict(bundle["wind_profile"],station="KLSX")
+    artifacts = Artifacts(cfg.root)
+    event = dict(event_type="wind_profile",dataset="fixture",synthetic=True,result_id=wind["result_id"],
+                 **artifacts.put("wind",wind))
+    storage = Storage(cfg,artifacts,adapter)
+    storage(event)
+    adapter.persist_radar_result(dict(bundle,wind_profile=None))
+    storage(event)
+    assert adapter.db.execute("SELECT count(*) FROM radar_wind_layers").fetchone()==(len(wind["layers"]),)
+    assert adapter.db.execute("SELECT count(*) FROM radar_results").fetchone()==(1,)
+    assert adapter.db.execute("SELECT wind_id FROM radar_wind_profiles").fetchone()==(wind["wind_id"],)
 
 
 def test_simultaneous_first_delivery(store, monkeypatch):

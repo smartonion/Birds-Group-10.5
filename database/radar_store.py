@@ -112,16 +112,17 @@ class PostgresPersistence:
         rid = scan["result_id"]
         key = (self.dataset, rid)
         wind = bundle.get("wind_profile")
-        has_wind = bool(wind and wind.get("wind_id"))
         with self.db.transaction(), self.db.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"{self.dataset}:{rid}",))
+            cur.execute("SELECT profile FROM radar_received_wind WHERE (dataset,result_id)=(%s,%s)",key)
+            received = cur.fetchone()
+            if received:
+                wind = received[0]
             cur.execute("SELECT 1 FROM radar_results WHERE dataset = %s AND result_id = %s", key)
-            # Like the file backend: a redelivery without a wind estimate keeps the stored result,
-            # and a later bundle carrying a wind estimate replaces it.
             if cur.fetchone():
-                if not has_wind:
-                    return
-                cur.execute("DELETE FROM radar_results WHERE dataset = %s AND result_id = %s", key)
+                if wind and wind.get("wind_id"):
+                    self._store_wind(cur, key, wind)
+                return
             regional, coverage, quality = scan["regional"], scan["coverage"], scan["quality"]
             job = bundle.get("processing_job") or {}
             weather = quality.get("weather")
@@ -161,14 +162,55 @@ class PostgresPersistence:
             radial = ((*key, *(r.get(c) for c in RADIAL_COLUMNS)) for r in bundle.get("radial_velocity_cells") or ())
             copy_rows(cur, "radar_radial_velocity", prefix + RADIAL_COLUMNS, radial)
             if wind:
-                upsert(cur, "radar_wind_profiles", prefix, {
-                    "dataset": self.dataset, "result_id": rid, "wind_id": wind.get("wind_id"),
-                    "status": wind.get("status"), "wind_regime": wind.get("wind_regime"),
-                    "cycle_utc": wind.get("cycle_utc"), "forecast_fraction": wind.get("forecast_fraction"),
-                    "configuration_id": wind.get("configuration_id"), "profile": wind,
-                })
-                layers = ((*key, *(r.get(c) for c in WIND_LAYER_COLUMNS)) for r in wind.get("layers") or ())
-                copy_rows(cur, "radar_wind_layers", prefix + WIND_LAYER_COLUMNS, layers)
+                self._store_wind(cur, key, wind)
+
+    def _store_wind(self, cur, key, wind):
+        prefix = ("dataset", "result_id")
+        cur.execute("SELECT 1 FROM radar_wind_profiles WHERE (dataset,result_id)=(%s,%s) AND profile=%s",
+                    (*key, Jsonb(wind)))
+        if cur.fetchone():
+            return
+        upsert(cur, "radar_wind_profiles", prefix, {
+            "dataset": self.dataset, "result_id": key[1], "wind_id": wind.get("wind_id"),
+            "status": wind.get("status"), "wind_regime": wind.get("wind_regime"),
+            "cycle_utc": wind.get("cycle_utc"), "forecast_fraction": wind.get("forecast_fraction"),
+            "configuration_id": wind.get("configuration_id"), "profile": wind,
+        })
+        cur.execute("DELETE FROM radar_wind_layers WHERE (dataset,result_id)=(%s,%s)", key)
+        layers = ((*key, *(r.get(c) for c in WIND_LAYER_COLUMNS)) for r in wind.get("layers") or ())
+        copy_rows(cur, "radar_wind_layers", prefix + WIND_LAYER_COLUMNS, layers)
+        cur.execute("UPDATE radar_results SET wind_quality=%s WHERE (dataset,result_id)=(%s,%s)",
+                    (wind.get("status"), *key))
+
+    def persist_wind(self, wind):
+        key = (self.dataset, wind["result_id"])
+        with self.db.transaction(), self.db.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (":".join(key),))
+            upsert(cur, "radar_received_wind", ("dataset","result_id"),
+                   dict(dataset=self.dataset,result_id=key[1],profile=wind))
+            cur.execute("SELECT 1 FROM radar_results WHERE (dataset,result_id)=(%s,%s)",key)
+            if cur.fetchone():
+                self._store_wind(cur,key,wind)
+
+    def persist_lighting(self, bundle):
+        from radar_stream.common import digest
+        key = (self.dataset, bundle["station"], bundle["period_kind"], bundle["period"], bundle["product"], bundle["collection"])
+        columns = ("dataset","station","period_kind","period","product","collection")
+        with self.db.transaction(), self.db.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ("/".join(key),))
+            checksum = digest(bundle)
+            cur.execute("SELECT sha256 FROM radar_lighting_products WHERE (dataset,station,period_kind,period,product,collection)=(%s,%s,%s,%s,%s,%s)", key)
+            if cur.fetchone() == (checksum,):
+                return
+            upsert(cur, "radar_lighting_products", columns, dict(zip(columns,key), sha256=checksum,
+                   product=bundle["product"], collection=bundle["collection"], migration_night=bundle["migration_night"],
+                   provenance=bundle["provenance"]))
+            cur.execute("CREATE TEMP TABLE lighting_load (LIKE radar_lighting_cells) ON COMMIT DROP")
+            fields = ("cell_id","grid_id","grid_m","area_m2","valid_area_fraction","radiance")
+            copy_rows(cur, "lighting_load", columns+fields, ((*key, *(r[f] for f in fields)) for r in bundle["cells"]))
+            cur.execute("""INSERT INTO radar_lighting_cells SELECT * FROM lighting_load
+                ON CONFLICT (dataset,station,period_kind,period,product,collection,cell_id) DO UPDATE SET
+                area_m2=excluded.area_m2, valid_area_fraction=excluded.valid_area_fraction, radiance=excluded.radiance""")
 
     def persist_processing_event(self, event):
         with self.db.transaction(), self.db.cursor() as cur:

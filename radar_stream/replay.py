@@ -9,6 +9,7 @@ from itertools import groupby
 
 from .common import digest, envelope
 from .contracts import load_grid, require, validate_bundle, validate_grid
+from .observatory import extend, extend_bundle
 
 COLLECTIONS = {
     "vertical_profile": "vertical_profiles",
@@ -26,6 +27,7 @@ def publish_grid(cfg, artifacts):
 
 def result_event(cfg, artifacts, grid, bundle, job_id):
     validate_bundle(bundle, cfg.synthetic)
+    extend_bundle(bundle)
     scan = bundle["radar_scan"]
     return envelope(
         cfg,
@@ -35,6 +37,7 @@ def result_event(cfg, artifacts, grid, bundle, job_id):
         scan_id=scan["scan_id"],
         station=scan["station"],
         utc=scan["utc"],
+        observation=scan["observation"],
         grid=grid,
         **artifacts.put("result", bundle),
     )
@@ -127,7 +130,7 @@ def replay(cfg, artifacts, send, *, start=None, end=None, night=None, result=Non
             send(
                 "results",
                 digest([row[k] for k in ("station", "solar_period", "period_kind", "period")]),
-                envelope(cfg, "historical_summary", **artifacts.put("history", row)),
+                envelope(cfg, "historical_summary", **artifacts.put("history", extend("historical_summary", row))),
             )
             summaries += 1
     return {"results": count, "attempts": attempts, "historical_summaries": summaries}

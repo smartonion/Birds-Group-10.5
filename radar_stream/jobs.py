@@ -166,7 +166,7 @@ def sampled(cfg, start, end, minutes, night_only):
     return selected
 
 
-def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
+def discover(cfg, publisher, minutes, night_only, wind, *, once=False, submitted_slot=None, max_catchup=None):
     require(not cfg.synthetic and minutes > 0, "Discovery needs a real namespace and positive interval")
     pause = int(os.getenv("RADAR_DISCOVERY_POLL_S", "120"))
     overlap = int(os.getenv("RADAR_DISCOVERY_OVERLAP_MIN", "60"))
@@ -184,6 +184,8 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
             end = datetime.fromtimestamp(closed, timezone.utc) - timedelta(microseconds=1)
             row = state.execute("SELECT until_utc FROM checkpoints WHERE scope=?", (scope,)).fetchone()
             checkpoint = timestamp(row[0]) if row else end
+            if max_catchup:
+                checkpoint = max(checkpoint, end - max_catchup)
             start = checkpoint - timedelta(minutes=overlap)
             end = min(end, checkpoint + timedelta(days=1))
             try:
@@ -202,10 +204,11 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
                     ).fetchone():
                         continue
                     job = make_job(cfg, key, mode="live", wind=wind)
-                    submit(cfg, publisher, job)
-                    publisher.send(
-                        "events", job["job_id"], operation(cfg, job, "discovered", discovered_at=now())
-                    )
+                    if submitted_slot is None or not submitted_slot(slot):
+                        publisher.send(
+                            "events", job["job_id"], operation(cfg, job, "discovered", discovered_at=now(), source=key)
+                        )
+                        submit(cfg, publisher, job)
                     state.execute("INSERT INTO slots VALUES (?,?)", (scope, slot))
             with state:
                 state.execute("INSERT OR REPLACE INTO checkpoints VALUES (?,?)", (scope, end.isoformat()))
@@ -261,6 +264,17 @@ def scientific_call(cfg, job):
                 "retryable": True,
             }
         return json.loads(reply.read_bytes())
+
+
+def check_worker_runtime(cfg):
+    try:
+        status = scientific_call(cfg, {"task": "check"})
+    except OSError as exc:
+        raise RuntimeError(f"Cannot start the scientific Python. Check RADAR_PYTHON: {exc}") from exc
+    if "failure" in status:
+        raise RuntimeError(
+            f"Radar worker setup failed: {status['failure']}. See 'Process real NOAA scans' in README.md."
+        )
 
 
 def work(cfg, publisher, job):

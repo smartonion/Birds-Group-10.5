@@ -97,7 +97,7 @@ class Publisher:
 
 TYPES = {
     "jobs": {"radar_job"},
-    "results": {"radar_result", "historical_summary"},
+    "results": {"radar_result", "historical_summary", "grid_lighting", "wind_profile"},
     "events": {"processing_event"},
 }
 
@@ -149,7 +149,7 @@ def consume_one(cfg, role, msg, handle, send, client):
             raise KafkaException(partition.error)
 
 
-def consume(cfg, group, roles, handle, send, limit=None):
+def consume(cfg, group, roles, handle, send, limit=None, *, after_commit=None):
     by_topic = {cfg.topics[r]: r for r in roles}
     client = Consumer(
         {
@@ -183,6 +183,8 @@ def consume(cfg, group, roles, handle, send, limit=None):
                 raise KafkaException(msg.error())
             consume_one(cfg, by_topic[msg.topic()], msg, handle, send, client)
             count += 1
+            if after_commit is not None:
+                after_commit()
     finally:
         client.close()
         for s, handler in handlers.items():

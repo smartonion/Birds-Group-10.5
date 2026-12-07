@@ -3,7 +3,7 @@
 import json
 import math
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from .common import digest
@@ -71,6 +71,45 @@ def validate_grid(grid):
         all(f["properties"]["cell_id"] == f["id"] and f["geometry"]["type"] == "Polygon" for f in features),
         "Invalid cell boundary",
     )
+
+
+def validate_wind(wind, synthetic):
+    rid = wind["result_id"]
+    scan = wind["scan_id"]
+    utc = timestamp(wind["utc"])
+    require(wind["synthetic"] is synthetic and wind["station"] == "KLSX" and
+            re.fullmatch(r"KLSX\d{8}_\d{6}_V\d{2}", scan) and rid.startswith(scan+"-") and
+            utc.utcoffset()==timedelta(0) and utc.strftime("%Y%m%d_%H%M%S")==scan[4:19] and wind.get("wind_id"),
+            "Incompatible wind observation")
+    layers = wind["layers"]
+    require(isinstance(layers,list) and len({l["center_m_asl"] for l in layers})==len(layers),"Duplicate wind layer")
+    for layer in layers:
+        height = layer["center_m_asl"]
+        require(isinstance(height,(int,float)) and math.isfinite(height) and int(height)==height,"Invalid wind altitude")
+        for field in ("groundspeed_ms","ground_track_deg","wind_u_ms","wind_v_ms","air_u_ms","air_v_ms","airspeed_ms","heading_deg"):
+            require(layer.get(field) is None or math.isfinite(layer[field]),"Invalid wind measurement")
+
+
+def validate_lighting(bundle, synthetic):
+    require(bundle["station"] == "KLSX" and bundle["synthetic"] is synthetic, "Lighting dataset mismatch")
+    day = date.fromisoformat(bundle["period"])
+    if bundle["period_kind"] == "daily":
+        require(bundle["product"] in ("VNP46A2", "VJ146A2") and bundle["collection"] == "002" and
+                date.fromisoformat(bundle["migration_night"]) + timedelta(days=1) == day, "Invalid daily lighting period")
+    else:
+        require(bundle["period_kind"] == "monthly" and bundle["product"] == "VIIRS monthly DNB"
+                and day.day == 1 and bundle["migration_night"] is None, "Invalid monthly reference")
+    require(bundle["collection"] and isinstance(bundle["provenance"], dict), "Missing lighting provenance")
+    expected = {f"{gid}-{i}" for scale,gid in GRID_IDS.items() for i in range(1,(2916 if scale==3000 else 729)+1)}
+    rows = bundle["cells"]
+    require(len(rows)==len(expected) and {r["cell_id"] for r in rows}==expected, "Incomplete lighting grid")
+    for r in rows:
+        fraction, value = r["valid_area_fraction"], r["radiance"]
+        require(r["cell_id"].rsplit("-",1)[0]==r["grid_id"]==GRID_IDS[r["grid_m"]], "Invalid lighting cell")
+        require(math.isfinite(r["area_m2"]) and r["area_m2"]>0 and 0<=fraction<=1, "Invalid lighting area")
+        require((value is None and fraction==0) or
+                (value is not None and math.isfinite(value) and fraction>0), "Invalid lighting measurement")
+        require(bundle["period_kind"] != "daily" or value is None or value>=0, "Invalid direct radiance")
 
 
 def validate_bundle(bundle, synthetic):
