@@ -299,11 +299,33 @@
             "type": "postgres",
             "uid": "birds-pg"
           },
-          "refId": "A",
+          "refId": "L0",
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance IS NOT NULL"
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance < 1"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L1",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 1 AND radiance < 10"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L2",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 10"
         },
         {
           "datasource": {
@@ -314,7 +336,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT latitude, longitude, bird_activity FROM map_bird_activity WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND resolution_km=$resolution AND radar_valid AND bird_activity > 0"
+          "rawSql": "SELECT b.latitude, b.longitude, b.bird_activity, m.travel_direction_deg AS heading FROM map_bird_activity b LEFT JOIN map_regional_movement m USING (dataset, station, selection) WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND b.resolution_km=$resolution AND b.radar_valid AND b.bird_activity > 0 AND m.arrow_valid IS TRUE"
         },
         {
           "datasource": {
@@ -325,7 +347,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "table",
-          "rawSql": "SELECT latitude, longitude, ground_speed_kmh, travel_direction_deg, travel_direction, average_altitude_m FROM map_regional_movement WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND arrow_valid"
+          "rawSql": "SELECT b.latitude, b.longitude, b.bird_activity, m.travel_direction_deg AS heading FROM map_bird_activity b LEFT JOIN map_regional_movement m USING (dataset, station, selection) WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND b.resolution_km=$resolution AND b.radar_valid AND b.bird_activity > 0 AND m.arrow_valid IS NOT TRUE"
         },
         {
           "datasource": {
@@ -349,20 +371,6 @@
             },
             "properties": [
               {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-YlRd"
-                }
-              },
-              {
-                "id": "min",
-                "value": 0
-              },
-              {
-                "id": "max",
-                "value": 20
-              },
-              {
                 "id": "unit",
                 "value": "nW/cm²/sr"
               }
@@ -374,12 +382,6 @@
               "options": "bird_activity"
             },
             "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-BlPu"
-                }
-              },
               {
                 "id": "unit",
                 "value": "cm²/km²"
@@ -411,10 +413,10 @@
         "layers": [
           {
             "type": "markers",
-            "name": "Light pollution (monthly VIIRS)",
+            "name": "City lights: Dark (under 1)",
             "filterData": {
               "id": "byRefId",
-              "options": "A"
+              "options": "L0"
             },
             "tooltip": true,
             "location": {
@@ -429,9 +431,9 @@
                   "fixed": 4
                 },
                 "color": {
-                  "field": "radiance"
+                  "fixed": "#9a9a9a"
                 },
-                "fillOpacity": 0.55,
+                "fillOpacity": 0.18,
                 "symbol": {
                   "mode": "fixed",
                   "fixed": "img/icons/marker/square.svg"
@@ -441,7 +443,67 @@
           },
           {
             "type": "markers",
-            "name": "Bird activity",
+            "name": "City lights: Lit (1–10)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L1"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#8a5a1c"
+                },
+                "fillOpacity": 0.7,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Very bright (10+)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L2"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#ffd24d"
+                },
+                "fillOpacity": 0.7,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Birds (bigger = more, pointing where they head)",
             "filterData": {
               "id": "byRefId",
               "options": "B"
@@ -457,24 +519,31 @@
               "style": {
                 "size": {
                   "field": "bird_activity",
-                  "min": 2,
-                  "max": 9,
-                  "fixed": 4
+                  "min": 8,
+                  "max": 24,
+                  "fixed": 10
                 },
                 "color": {
-                  "field": "bird_activity"
+                  "fixed": "#33d6ff"
                 },
-                "fillOpacity": 0.7,
+                "fillOpacity": 1,
                 "symbol": {
                   "mode": "fixed",
-                  "fixed": "img/icons/marker/circle.svg"
+                  "fixed": "img/icons/unicons/arrow-up.svg"
+                },
+                "rotation": {
+                  "field": "heading",
+                  "fixed": 0,
+                  "min": -360,
+                  "max": 360,
+                  "mode": "mod"
                 }
               }
             }
           },
           {
             "type": "markers",
-            "name": "Regional movement",
+            "name": "Birds, direction unknown",
             "filterData": {
               "id": "byRefId",
               "options": "C"
@@ -486,35 +555,28 @@
               "longitude": "longitude"
             },
             "config": {
-              "showLegend": true,
+              "showLegend": false,
               "style": {
                 "size": {
-                  "field": "ground_speed_kmh",
-                  "min": 12,
-                  "max": 30,
-                  "fixed": 18
+                  "field": "bird_activity",
+                  "min": 4,
+                  "max": 14,
+                  "fixed": 6
                 },
                 "color": {
-                  "fixed": "#ffffff"
+                  "fixed": "#33d6ff"
                 },
-                "fillOpacity": 0.9,
+                "fillOpacity": 0.8,
                 "symbol": {
                   "mode": "fixed",
-                  "fixed": "img/icons/marker/triangle.svg"
-                },
-                "rotation": {
-                  "field": "travel_direction_deg",
-                  "fixed": 0,
-                  "min": -360,
-                  "max": 360,
-                  "mode": "mod"
+                  "fixed": "img/icons/marker/circle.svg"
                 }
               }
             }
           },
           {
             "type": "markers",
-            "name": "Light Pollution Map points",
+            "name": "Light Pollution Map reading",
             "filterData": {
               "id": "byRefId",
               "options": "D"
@@ -526,13 +588,13 @@
               "longitude": "longitude"
             },
             "config": {
-              "showLegend": false,
+              "showLegend": true,
               "style": {
                 "size": {
-                  "fixed": 7
+                  "fixed": 8
                 },
                 "color": {
-                  "fixed": "#fade2a"
+                  "fixed": "#ffffff"
                 },
                 "symbol": {
                   "mode": "fixed",
@@ -546,7 +608,7 @@
           "mode": "details"
         }
       },
-      "description": "Squares: monthly satellite radiance. Circles: bird activity for the selected scan. Triangle: regional flight direction, sized by ground speed. Stars: Light Pollution Map API readings.",
+      "description": "Squares show satellite night-light brightness in nW/cm²/sr: faint gray is dark, brown is lit, yellow is very bright. The gray squares also mark the edge of the covered area; beyond them there is no data. Blue arrows are birds in the air for this radar scan: bigger means more birds, and they point where the birds are heading (the radar gives one direction for the whole area). The star is a Light Pollution Map reading.",
       "id": 5
     },
     {
