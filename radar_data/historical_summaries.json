@@ -207,7 +207,20 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 38.35650374107584,
+    "average_bird_traffic": 481.7354153178296,
+    "average_ground_speed_kmh": 28.523279997834404,
+    "average_altitude_m": 755.0516825574466,
+    "travel_direction_deg": 150.4007495043007,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 4.952124666666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 35.674341340349606,
+      "1300": 36.83291774882381,
+      "900": 33.414284766824345
+    }
   },
   {
     "synthetic": true,
@@ -597,7 +610,25 @@
     },
     "observed_transport_cm2_per_km": 858.9108216817135,
     "integrated_hours": 1.0008333333333332,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 39.21394647587609,
+    "average_bird_traffic": 849.5997098862126,
+    "average_ground_speed_kmh": 23.19418797994609,
+    "average_altitude_m": 869.6082801411152,
+    "travel_direction_deg": 154.46409962293316,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 18.342310000000005,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 27.14810003322975,
+      "1300": 27.82616313187174,
+      "1500": 28.041640034448182,
+      "1700": 27.99449317862297,
+      "300": 19.94254348178878,
+      "500": 21.771757330490477,
+      "700": 23.912924824935686,
+      "900": 25.841584673056968
+    }
   },
   {
     "synthetic": true,
@@ -832,7 +863,20 @@
     },
     "observed_transport_cm2_per_km": 678.581586563937,
     "integrated_hours": 0.9972222222222222,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 73.74065314791538,
+    "average_bird_traffic": 713.6780890296926,
+    "average_ground_speed_kmh": 35.94664418119276,
+    "average_altitude_m": 1012.7697184098624,
+    "travel_direction_deg": 212.58886094511172,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 5.894674,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 14.772440389327278,
+      "1300": 14.95285911805287,
+      "1500": 15.021576562242341
+    }
   },
   {
     "synthetic": true,
@@ -1147,7 +1191,23 @@
     },
     "observed_transport_cm2_per_km": 2311.8201866605314,
     "integrated_hours": 0.9966666666666666,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 119.68078543977629,
+    "average_bird_traffic": 2313.536795448552,
+    "average_ground_speed_kmh": 20.71719183561222,
+    "average_altitude_m": 933.0486113830283,
+    "travel_direction_deg": 168.0616595612343,
+    "travel_direction": "South",
+    "radar_coverage_pct": 28.32136433333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 8.89764392816678,
+      "1300": 8.280287182858078,
+      "300": 7.8118935336079725,
+      "500": 8.092724169217659,
+      "700": 8.543508845250297,
+      "900": 8.93587794011245
+    }
   },
   {
     "synthetic": true,
@@ -1662,7 +1722,29 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1166.4516942450348,
+    "average_bird_traffic": 30408.696645975666,
+    "average_ground_speed_kmh": 31.023448768637692,
+    "average_altitude_m": 1137.0613778938202,
+    "travel_direction_deg": 58.39602700051559,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 60.36804333333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 47.34741693815838,
+      "1300": 48.81153159058882,
+      "1700": 50.21016151575176,
+      "1900": 51.39575313044382,
+      "2100": 52.30517755890139,
+      "2300": 53.37670642752528,
+      "2500": 54.51920255383154,
+      "2700": 55.891517374760014,
+      "300": 38.321329565240674,
+      "500": 40.707873205118844,
+      "700": 43.1199944249297,
+      "900": 45.404261636734724
+    }
   },
   {
     "synthetic": true,
@@ -2107,7 +2189,27 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 890.4962006584286,
+    "average_bird_traffic": 28844.429000558226,
+    "average_ground_speed_kmh": 37.148040825545785,
+    "average_altitude_m": 1054.2069994540338,
+    "travel_direction_deg": 18.805714101616104,
+    "travel_direction": "North",
+    "radar_coverage_pct": 55.535607666666664,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 49.05400810046104,
+      "1300": 53.02903143678493,
+      "1500": 56.012684089643855,
+      "1700": 57.907306056406874,
+      "1900": 59.24559917936355,
+      "2100": 59.7623970565643,
+      "300": 33.63956249370732,
+      "500": 36.2657282468648,
+      "700": 39.995377629750664,
+      "900": 43.957704515871605
+    }
   },
   {
     "synthetic": true,
@@ -2652,7 +2754,30 @@
     },
     "observed_transport_cm2_per_km": 218267.83497009586,
     "integrated_hours": 1.0016666666666667,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 4315.748118748555,
+    "average_bird_traffic": 217631.570339264,
+    "average_ground_speed_kmh": 50.632862218168086,
+    "average_altitude_m": 1396.3228223547342,
+    "travel_direction_deg": 47.37653157017766,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 82.01675666666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 43.422680469353026,
+      "1300": 44.735471962082215,
+      "1500": 46.92880528621278,
+      "1700": 49.817771983528885,
+      "1900": 53.12136619476489,
+      "2100": 56.44910456440615,
+      "2300": 59.339699470292274,
+      "2500": 61.35505870106164,
+      "2700": 62.45301343743085,
+      "300": 46.031717028242596,
+      "500": 44.741634658658135,
+      "700": 43.60781079771525,
+      "900": 43.07307015977454
+    }
   },
   {
     "synthetic": true,
@@ -3107,7 +3232,27 @@
     },
     "observed_transport_cm2_per_km": 223299.8254756885,
     "integrated_hours": 0.9958333333333333,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 7609.286249746081,
+    "average_bird_traffic": 229887.07727752937,
+    "average_ground_speed_kmh": 45.15382996791662,
+    "average_altitude_m": 1411.354762910195,
+    "travel_direction_deg": 7.712298437297982,
+    "travel_direction": "North",
+    "radar_coverage_pct": 88.43506866666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 40.9755781934286,
+      "1500": 46.23525010049145,
+      "1700": 49.75768567474218,
+      "1900": 53.16936740259755,
+      "2100": 56.279952199706386,
+      "2300": 58.909204618977064,
+      "2500": 62.459230629561354,
+      "500": 39.95670175975259,
+      "700": 39.61221971048281,
+      "900": 39.48861551935887
+    }
   },
   {
     "synthetic": true,
@@ -3562,7 +3707,27 @@
     },
     "observed_transport_cm2_per_km": 651507.399758666,
     "integrated_hours": 1.0002777777777778,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 17434.174037502326,
+    "average_bird_traffic": 651513.3271422231,
+    "average_ground_speed_kmh": 52.81195514987553,
+    "average_altitude_m": 1510.7921060533324,
+    "travel_direction_deg": 8.121105490232248,
+    "travel_direction": "North",
+    "radar_coverage_pct": 94.18013166666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 20.24128681037693,
+      "1300": 20.39321834649094,
+      "1500": 21.05495772313766,
+      "2100": 22.08637027434043,
+      "2300": 22.61021525340422,
+      "2500": 23.761717629884167,
+      "2700": 26.40838287552152,
+      "500": 22.242745136422226,
+      "700": 21.666951220620103,
+      "900": 20.783747990955575
+    }
   },
   {
     "synthetic": true,
@@ -4047,7 +4212,28 @@
     },
     "observed_transport_cm2_per_km": 6345596.923302492,
     "integrated_hours": 6.999999999999997,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 18872.646666595698,
+    "average_bird_traffic": 894352.5789622861,
+    "average_ground_speed_kmh": 48.200293490590695,
+    "average_altitude_m": 1528.3091247827144,
+    "travel_direction_deg": 342.55797667799766,
+    "travel_direction": "North",
+    "radar_coverage_pct": 92.79826986363635,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 10.601283196259665,
+      "1300": 13.15242669416719,
+      "1500": 15.725142438532888,
+      "1700": 17.882195977240038,
+      "1900": 19.302190548437103,
+      "2100": 19.815989731643292,
+      "2300": 21.354238853969115,
+      "300": 11.403802539679955,
+      "500": 9.425327149559704,
+      "700": 8.559738996008742,
+      "900": 8.618751651072161
+    }
   },
   {
     "synthetic": true,
@@ -4217,7 +4403,16 @@
     },
     "observed_transport_cm2_per_km": 17450.86924191795,
     "integrated_hours": 1.0022222222222221,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 1132.5534955215855,
+    "average_bird_traffic": 17384.010973069253,
+    "average_ground_speed_kmh": 23.642773381826004,
+    "average_altitude_m": 1289.6320667942684,
+    "travel_direction_deg": 68.75608717637475,
+    "travel_direction": "East",
+    "radar_coverage_pct": 13.958707333333335,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": null
   },
   {
     "synthetic": true,
@@ -4672,7 +4867,27 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1415.1430081602941,
+    "average_bird_traffic": 36538.52222746656,
+    "average_ground_speed_kmh": 29.35833126659204,
+    "average_altitude_m": 1325.1713304211512,
+    "travel_direction_deg": 81.38522979175488,
+    "travel_direction": "East",
+    "radar_coverage_pct": 63.4874325,
+    "observation_completeness_pct": 66.66666666666666,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 38.265712171682594,
+      "1300": 40.948874452563324,
+      "1500": 42.725369114724174,
+      "1700": 43.544919018854266,
+      "2300": 42.98403178408551,
+      "2500": 42.81956378026352,
+      "300": 25.444941119505916,
+      "500": 28.30679125578465,
+      "700": 31.577963479058614,
+      "900": 35.00587427074784
+    }
   },
   {
     "synthetic": true,
@@ -5127,7 +5342,27 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1063.2421040827223,
+    "average_bird_traffic": 12829.301390693336,
+    "average_ground_speed_kmh": 16.218973427527168,
+    "average_altitude_m": 1167.6792018471356,
+    "travel_direction_deg": 103.7905466409879,
+    "travel_direction": "East",
+    "radar_coverage_pct": 56.897067333333325,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 18.605843681862854,
+      "1500": 21.426085076007737,
+      "1700": 21.710000196358575,
+      "1900": 22.736709600081173,
+      "2100": 24.721560882076776,
+      "2300": 26.805356412971285,
+      "300": 15.975023553199117,
+      "500": 16.111625450062466,
+      "700": 16.567210489553165,
+      "900": 17.52707758307234
+    }
   },
   {
     "synthetic": true,
@@ -5577,7 +5812,27 @@
     },
     "observed_transport_cm2_per_km": 77427.00580208216,
     "integrated_hours": 5.25,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 781.5356603852653,
+    "average_bird_traffic": 14616.866663921257,
+    "average_ground_speed_kmh": 23.07376174449435,
+    "average_altitude_m": 1174.7586238178656,
+    "travel_direction_deg": 96.24824532192959,
+    "travel_direction": "East",
+    "radar_coverage_pct": 52.36861431818182,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 22.5516344810531,
+      "1300": 23.50661956778633,
+      "1500": 24.60621898005042,
+      "1700": 25.882577886133387,
+      "1900": 27.428003920168422,
+      "2100": 29.29268393043612,
+      "2300": 30.60419087728218,
+      "300": 20.837159188222984,
+      "500": 20.868312565389537,
+      "700": 21.002905389117277
+    }
   },
   {
     "synthetic": true,
@@ -5972,7 +6227,25 @@
     },
     "observed_transport_cm2_per_km": 50763.41768878199,
     "integrated_hours": 0.9955555555555555,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 2452.481174554616,
+    "average_bird_traffic": 51002.320245048526,
+    "average_ground_speed_kmh": 25.984940231565254,
+    "average_altitude_m": 1190.470246763389,
+    "travel_direction_deg": 222.27199881690314,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 70.37701966666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 12.459860181867406,
+      "1300": 13.244985769551686,
+      "1500": 13.548238047539126,
+      "1700": 13.384228571375427,
+      "1900": 12.89553540348195,
+      "2100": 12.241723071911382,
+      "300": 10.79595087355636,
+      "900": 11.447627731204921
+    }
   },
   {
     "synthetic": true,
@@ -6357,7 +6630,25 @@
     },
     "observed_transport_cm2_per_km": 73573.68531768172,
     "integrated_hours": 0.9958333333333333,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 2630.620251031527,
+    "average_bird_traffic": 73818.73432503405,
+    "average_ground_speed_kmh": 28.605304833456266,
+    "average_altitude_m": 1112.6112692700945,
+    "travel_direction_deg": 194.2159161386987,
+    "travel_direction": "South",
+    "radar_coverage_pct": 71.33453033333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 13.382885193544942,
+      "1300": 13.72090943650853,
+      "1500": 13.563809465481626,
+      "1700": 12.988694932229826,
+      "1900": 12.22003238964818,
+      "500": 11.733349009296576,
+      "700": 12.076694841295698,
+      "900": 12.718921224984511
+    }
   },
   {
     "synthetic": true,
@@ -6842,7 +7133,28 @@
     },
     "observed_transport_cm2_per_km": 351473.29365138937,
     "integrated_hours": 0.9994444444444444,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 7663.299005932007,
+    "average_bird_traffic": 351367.60470122454,
+    "average_ground_speed_kmh": 50.38788939776368,
+    "average_altitude_m": 1429.372406844992,
+    "travel_direction_deg": 199.07758778971672,
+    "travel_direction": "South",
+    "radar_coverage_pct": 85.53261533333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 69.34097852908123,
+      "1300": 74.49131980928999,
+      "1500": 78.64618949738282,
+      "1700": 81.19430750623353,
+      "1900": 82.10777621102928,
+      "2500": 79.55344622955973,
+      "2700": 78.68590765093445,
+      "300": 52.68317339062405,
+      "500": 55.525576014398894,
+      "700": 59.35374459453026,
+      "900": 64.07347002431197
+    }
   },
   {
     "synthetic": true,
@@ -7327,7 +7639,28 @@
     },
     "observed_transport_cm2_per_km": 2650941.7395313606,
     "integrated_hours": 6.333333333333331,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 14805.512806896233,
+    "average_bird_traffic": 417978.4038965565,
+    "average_ground_speed_kmh": 44.546514167997145,
+    "average_altitude_m": 1413.7384953284725,
+    "travel_direction_deg": 189.75421018884796,
+    "travel_direction": "South",
+    "radar_coverage_pct": 91.68162780952382,
+    "observation_completeness_pct": 95.45454545454545,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 56.53819622852089,
+      "1700": 64.00552289719123,
+      "1900": 66.51077443303693,
+      "2100": 68.83723466969964,
+      "2300": 72.30108689325728,
+      "2500": 75.36474442740885,
+      "2700": 77.282532501768,
+      "300": 48.09190218310744,
+      "500": 51.041448118480766,
+      "700": 53.24692468695081,
+      "900": 54.71204823091547
+    }
   },
   {
     "synthetic": true,
@@ -7812,7 +8145,28 @@
     },
     "observed_transport_cm2_per_km": 659104.113578075,
     "integrated_hours": 1.0016666666666667,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 11629.971606382178,
+    "average_bird_traffic": 659323.8217406593,
+    "average_ground_speed_kmh": 62.962244839034824,
+    "average_altitude_m": 1452.1627659225371,
+    "travel_direction_deg": 208.31266368053934,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 91.24775566666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 51.74608016592368,
+      "1300": 56.187643159008026,
+      "1500": 60.64417377161845,
+      "1700": 64.39454259350518,
+      "1900": 66.95526070073298,
+      "2100": 68.11176199959165,
+      "2300": 67.8789723979062,
+      "2700": 64.27956281320742,
+      "300": 44.521509842348664,
+      "500": 44.91320169581918,
+      "900": 48.0466900643356
+    }
   },
   {
     "synthetic": true,
@@ -8267,7 +8621,27 @@
     },
     "observed_transport_cm2_per_km": 700724.5148175082,
     "integrated_hours": 1.0033333333333334,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 16295.59484230318,
+    "average_bird_traffic": 699706.3867611606,
+    "average_ground_speed_kmh": 53.21051766099593,
+    "average_altitude_m": 1352.7166550499087,
+    "travel_direction_deg": 183.55427323277584,
+    "travel_direction": "South",
+    "radar_coverage_pct": 92.99820466666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1300": 54.527446668269164,
+      "1500": 58.84807753599079,
+      "1700": 62.841087589953396,
+      "1900": 66.18317575494336,
+      "2100": 68.79543383201727,
+      "2300": 70.6197279516981,
+      "2500": 72.76141078101955,
+      "500": 47.185844208732824,
+      "700": 46.95148932131456,
+      "900": 47.98707326977304
+    }
   },
   {
     "synthetic": true,
@@ -8492,7 +8866,20 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 568.1403952215253,
+    "average_bird_traffic": 11291.35151257556,
+    "average_ground_speed_kmh": 33.85420215298112,
+    "average_altitude_m": 1037.408950604605,
+    "travel_direction_deg": 220.6480719912417,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 12.552364000000003,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 17.613726546133012,
+      "700": 17.300175127456694,
+      "900": 17.708946675099273
+    }
   },
   {
     "synthetic": true,
@@ -8877,7 +9264,25 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 659.8109992567655,
+    "average_bird_traffic": 23657.798283239576,
+    "average_ground_speed_kmh": 35.990942078583466,
+    "average_altitude_m": 848.1272941914914,
+    "travel_direction_deg": 205.05279632493338,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 52.124476333333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 18.429355645974752,
+      "1300": 18.506462531879137,
+      "1500": 17.931389485678302,
+      "1700": 16.825671081779113,
+      "300": 14.402545193464395,
+      "500": 15.41339486723928,
+      "700": 16.610052187274526,
+      "900": 17.723650497732475
+    }
   },
   {
     "synthetic": true,
@@ -8894,7 +9299,16 @@
     "circular": {},
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": null,
+    "average_bird_traffic": null,
+    "average_ground_speed_kmh": null,
+    "average_altitude_m": null,
+    "travel_direction_deg": null,
+    "travel_direction": null,
+    "radar_coverage_pct": null,
+    "observation_completeness_pct": 0.0,
+    "flight_speed_by_altitude_kmh": null
   },
   {
     "synthetic": true,
@@ -9124,7 +9538,16 @@
     },
     "observed_transport_cm2_per_km": 308.42705317459865,
     "integrated_hours": 0.4986111111111111,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 47.13682517680108,
+    "average_bird_traffic": 618.5723629128441,
+    "average_ground_speed_kmh": 20.02059203230102,
+    "average_altitude_m": 810.5679947108817,
+    "travel_direction_deg": 149.1943650097168,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 14.213045999999999,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": null
   },
   {
     "synthetic": true,
@@ -9354,7 +9777,20 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 27.24167098227678,
+    "average_bird_traffic": 168.54139964792455,
+    "average_ground_speed_kmh": 21.66567425554481,
+    "average_altitude_m": 871.7907019272941,
+    "travel_direction_deg": 140.8075973844711,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 4.473368999999999,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1700": 11.07693647619302,
+      "300": 14.220517945370405,
+      "500": 13.011986843093863
+    }
   },
   {
     "synthetic": true,
@@ -9739,7 +10175,25 @@
     },
     "observed_transport_cm2_per_km": 773.5065738041492,
     "integrated_hours": 1.005,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 46.118571214838575,
+    "average_bird_traffic": 766.5723688646491,
+    "average_ground_speed_kmh": 18.839261962324503,
+    "average_altitude_m": 836.0299169416011,
+    "travel_direction_deg": 148.1722966099437,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 19.763614666666665,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 6.2910174280135855,
+      "1500": 5.687762490988905,
+      "1700": 5.3941375913422425,
+      "1900": 5.685452410631076,
+      "300": 7.3626549977254125,
+      "500": 7.225694361315725,
+      "700": 7.100182137838272,
+      "900": 6.799742708672557
+    }
   },
   {
     "synthetic": true,
@@ -9959,7 +10413,20 @@
     },
     "observed_transport_cm2_per_km": 924.777983588318,
     "integrated_hours": 0.9980555555555556,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 79.48259820845954,
+    "average_bird_traffic": 932.4028653902551,
+    "average_ground_speed_kmh": 35.18072419582867,
+    "average_altitude_m": 865.6500137960256,
+    "travel_direction_deg": 197.133638338355,
+    "travel_direction": "South",
+    "radar_coverage_pct": 6.1041289999999995,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 51.19363104195717,
+      "1300": 53.700124137451674,
+      "1500": 55.19195909642672
+    }
   },
   {
     "synthetic": true,
@@ -10414,7 +10881,27 @@
     },
     "observed_transport_cm2_per_km": 3116.854457241839,
     "integrated_hours": 1.0030555555555556,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 110.40679449451041,
+    "average_bird_traffic": 3109.851965486898,
+    "average_ground_speed_kmh": 28.870020167576715,
+    "average_altitude_m": 941.1484004264681,
+    "travel_direction_deg": 200.95948280185027,
+    "travel_direction": "South",
+    "radar_coverage_pct": 27.199281999999997,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 40.05354086754605,
+      "1300": 41.35838226180973,
+      "1500": 41.796462380383964,
+      "1700": 41.68459191509967,
+      "2100": 40.99753610329103,
+      "2300": 41.03129665401689,
+      "300": 27.009166054239994,
+      "500": 30.64190525753789,
+      "700": 34.40134155754945,
+      "900": 37.695945269186595
+    }
   },
   {
     "synthetic": true,
@@ -10864,7 +11351,27 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1696.1481335196104,
+    "average_bird_traffic": 67484.70515386226,
+    "average_ground_speed_kmh": 39.98748371967222,
+    "average_altitude_m": 1178.346222892102,
+    "travel_direction_deg": 28.651726723279303,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 66.674147,
+    "observation_completeness_pct": 66.66666666666666,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 49.54843846604447,
+      "1300": 52.01102656707642,
+      "1500": 53.8883799695435,
+      "1700": 55.18598896744392,
+      "1900": 56.1291987679671,
+      "2100": 57.95581289732043,
+      "300": 40.90666959870781,
+      "500": 42.59454607021251,
+      "700": 44.43769037495203,
+      "900": 46.85394957740482
+    }
   },
   {
     "synthetic": true,
@@ -11349,7 +11856,28 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1105.6158148588777,
+    "average_bird_traffic": 31640.535411320336,
+    "average_ground_speed_kmh": 40.35905508267181,
+    "average_altitude_m": 1107.955673852715,
+    "travel_direction_deg": 54.92240899963257,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 59.126271666666675,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 39.66569229674755,
+      "1300": 41.838662221484384,
+      "1500": 43.5650899730859,
+      "1700": 44.80901956766708,
+      "1900": 45.58673364988536,
+      "2100": 45.93949468784095,
+      "2300": 45.93015950733607,
+      "2500": 45.81402413342354,
+      "2700": 45.65135181235837,
+      "300": 31.416507127918138,
+      "500": 32.696792948208675
+    }
   },
   {
     "synthetic": true,
@@ -11834,7 +12362,28 @@
     },
     "observed_transport_cm2_per_km": 352106.3505483876,
     "integrated_hours": 0.9977777777777779,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 7043.797204144899,
+    "average_bird_traffic": 352783.2889405394,
+    "average_ground_speed_kmh": 51.36941813808102,
+    "average_altitude_m": 1214.4449164561997,
+    "travel_direction_deg": 19.995735554622705,
+    "travel_direction": "North",
+    "radar_coverage_pct": 87.731897,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 14.264455444360161,
+      "1300": 18.679638238381745,
+      "1500": 22.032416473195624,
+      "1700": 23.702304983742938,
+      "1900": 23.664657251362858,
+      "2300": 19.878115635282015,
+      "2500": 18.060360544265233,
+      "300": 5.16872898360173,
+      "500": 5.48378291038928,
+      "700": 6.949582639606004,
+      "900": 9.979335796733533
+    }
   },
   {
     "synthetic": true,
@@ -12349,7 +12898,29 @@
     },
     "observed_transport_cm2_per_km": 3044091.9275154104,
     "integrated_hours": 6.999999999999997,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 10239.95130000909,
+    "average_bird_traffic": 430740.2493039498,
+    "average_ground_speed_kmh": 45.847193893742336,
+    "average_altitude_m": 1576.0741256994536,
+    "travel_direction_deg": 27.367426337526815,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 90.8642075909091,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 57.01608932530659,
+      "1300": 61.646324235345105,
+      "1500": 66.04486450411395,
+      "1700": 69.60213224892695,
+      "1900": 71.8518968960734,
+      "2100": 72.69914174374641,
+      "2300": 73.6972368066016,
+      "2700": 69.78110780894832,
+      "300": 45.38187546166723,
+      "500": 47.514050750843175,
+      "700": 48.957320138539046,
+      "900": 52.6653249782159
+    }
   },
   {
     "synthetic": true,
@@ -12834,7 +13405,28 @@
     },
     "observed_transport_cm2_per_km": 774558.4273593726,
     "integrated_hours": 1.0036111111111112,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 23971.817220564055,
+    "average_bird_traffic": 772366.6282270433,
+    "average_ground_speed_kmh": 47.03410107361861,
+    "average_altitude_m": 1511.1164354745863,
+    "travel_direction_deg": 27.044468111173916,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 95.16756433333335,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 65.41833221035795,
+      "1700": 74.10314896734108,
+      "1900": 76.96281534048761,
+      "2100": 79.53217478196716,
+      "2300": 81.78315412666683,
+      "2500": 83.6257383164278,
+      "2700": 84.93056150533414,
+      "300": 60.49031785983011,
+      "500": 61.52331783744776,
+      "700": 62.458586873045455,
+      "900": 63.6314880996805
+    }
   },
   {
     "synthetic": true,
@@ -13349,7 +13941,29 @@
     },
     "observed_transport_cm2_per_km": 1133593.25200861,
     "integrated_hours": 0.9988888888888889,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 22719.616340626962,
+    "average_bird_traffic": 1133934.3201213873,
+    "average_ground_speed_kmh": 50.17751107910979,
+    "average_altitude_m": 1363.219773872116,
+    "travel_direction_deg": 7.860211402754441,
+    "travel_direction": "North",
+    "radar_coverage_pct": 95.01795333333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 73.41816636723499,
+      "1300": 75.36979148956122,
+      "1500": 76.7683734277756,
+      "1700": 77.61782507765572,
+      "1900": 78.26572039496878,
+      "2100": 79.14088583576293,
+      "2300": 80.50378430032457,
+      "2500": 82.66332606619025,
+      "300": 63.14369436244523,
+      "500": 66.25414241336226,
+      "700": 68.80003823592791,
+      "900": 71.17278567758846
+    }
   },
   {
     "synthetic": true,
@@ -13554,7 +14168,16 @@
     },
     "observed_transport_cm2_per_km": 6360.082501886745,
     "integrated_hours": 0.9961111111111112,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 1322.9366788445532,
+    "average_bird_traffic": 6627.135532282312,
+    "average_ground_speed_kmh": 21.011387711299403,
+    "average_altitude_m": 1287.8455097584892,
+    "travel_direction_deg": 65.32004724305486,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 14.527229333333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": null
   },
   {
     "synthetic": true,
@@ -14069,7 +14692,29 @@
     },
     "observed_transport_cm2_per_km": 32263.509672147844,
     "integrated_hours": 1.0019444444444443,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 1085.9930581163826,
+    "average_bird_traffic": 31969.378233957814,
+    "average_ground_speed_kmh": 30.52160214199344,
+    "average_altitude_m": 1342.0039828981614,
+    "travel_direction_deg": 78.59352900698094,
+    "travel_direction": "East",
+    "radar_coverage_pct": 59.27588266666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 24.735367917612244,
+      "1300": 26.413303605732033,
+      "1500": 28.47497832576699,
+      "1700": 30.644532221937844,
+      "1900": 32.67703512621588,
+      "2100": 34.34197313411989,
+      "2300": 35.43392843743238,
+      "2500": 36.05099416959927,
+      "300": 24.983126518575222,
+      "500": 23.9628045068601,
+      "700": 23.475383485169704,
+      "900": 23.849600046188577
+    }
   },
   {
     "synthetic": true,
@@ -14549,7 +15194,28 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 863.8778360300944,
+    "average_bird_traffic": 21989.505682567757,
+    "average_ground_speed_kmh": 27.586169747082575,
+    "average_altitude_m": 1043.114087630588,
+    "travel_direction_deg": 111.82453753018846,
+    "travel_direction": "East",
+    "radar_coverage_pct": 54.23399166666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 13.152950150988321,
+      "1300": 13.147266156460743,
+      "1500": 12.563493925999484,
+      "1700": 11.586578578456603,
+      "1900": 10.496250993248038,
+      "2100": 10.101873869819338,
+      "2300": 10.064962768689133,
+      "300": 11.449588203643623,
+      "500": 12.294558621407955,
+      "700": 12.000048461792327,
+      "900": 12.658443134823903
+    }
   },
   {
     "synthetic": true,
@@ -15064,7 +15730,29 @@
     },
     "observed_transport_cm2_per_km": 45250.13878306559,
     "integrated_hours": 4.75,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 825.1454024270372,
+    "average_bird_traffic": 9463.834651974204,
+    "average_ground_speed_kmh": 15.676678692295862,
+    "average_altitude_m": 1316.195281828385,
+    "travel_direction_deg": 126.16693862020192,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 33.145250809523816,
+    "observation_completeness_pct": 95.45454545454545,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 6.157268784102776,
+      "1300": 6.209628056412265,
+      "1500": 6.016937788010024,
+      "1700": 5.327884581962728,
+      "1900": 4.840880198049991,
+      "2100": 4.44590176968624,
+      "2300": 4.517234604126732,
+      "2500": 4.46160558301717,
+      "2700": 4.9180348860757555,
+      "300": 6.487810212711361,
+      "700": 6.378987927187839,
+      "900": 5.875514255221834
+    }
   },
   {
     "synthetic": true,
@@ -15609,7 +16297,30 @@
     },
     "observed_transport_cm2_per_km": 53312.03677863577,
     "integrated_hours": 1.0025,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 1620.8538904604975,
+    "average_bird_traffic": 53198.96564151559,
+    "average_ground_speed_kmh": 32.83445947614263,
+    "average_altitude_m": 1146.7329263293334,
+    "travel_direction_deg": 233.02833001005322,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 64.13824066666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 43.43863195830817,
+      "1300": 45.69790892324765,
+      "1500": 47.779392632672156,
+      "1700": 49.73252148316322,
+      "1900": 51.585575353050814,
+      "2100": 53.28109645084269,
+      "2300": 54.697557258351196,
+      "2500": 55.70129700528671,
+      "2700": 56.53473353689502,
+      "300": 35.503551817506626,
+      "500": 36.97985791236752,
+      "700": 38.845710192108484,
+      "900": 41.07432459215008
+    }
   },
   {
     "synthetic": true,
@@ -16124,7 +16835,29 @@
     },
     "observed_transport_cm2_per_km": 71992.23446207686,
     "integrated_hours": 1.0019444444444443,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 2516.2798151168267,
+    "average_bird_traffic": 71769.80944620412,
+    "average_ground_speed_kmh": 28.587755309961665,
+    "average_altitude_m": 1183.7338942021452,
+    "travel_direction_deg": 218.36384655837534,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 70.27229166666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 39.82760378001713,
+      "1300": 41.41929061172065,
+      "1500": 42.24255467447704,
+      "1700": 42.51772169167926,
+      "1900": 42.566775059353624,
+      "2100": 42.67106889584402,
+      "2300": 43.011078354510104,
+      "2500": 44.01772695919859,
+      "300": 29.012221546256114,
+      "500": 31.832848704805848,
+      "700": 34.736989007997835,
+      "900": 37.50679502597645
+    }
   },
   {
     "synthetic": true,
@@ -16544,7 +17277,26 @@
     },
     "observed_transport_cm2_per_km": 279774.5955718212,
     "integrated_hours": 1.004722222222222,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 6191.797436084453,
+    "average_bird_traffic": 278605.78879387566,
+    "average_ground_speed_kmh": 45.49593928039524,
+    "average_altitude_m": 1328.5518290233024,
+    "travel_direction_deg": 181.5043865066468,
+    "travel_direction": "South",
+    "radar_coverage_pct": 83.52782766666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 42.46546575818681,
+      "1300": 46.46596457717455,
+      "1500": 49.84265352910099,
+      "1700": 52.0802799915369,
+      "1900": 52.961338755378286,
+      "2100": 52.53390979274262,
+      "500": 33.28249901667813,
+      "700": 35.361189554965385,
+      "900": 38.54790102886066
+    }
   },
   {
     "synthetic": true,
@@ -16934,7 +17686,25 @@
     },
     "observed_transport_cm2_per_km": 279812.3085367004,
     "integrated_hours": 1.0013888888888889,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 8093.146239344141,
+    "average_bird_traffic": 279210.3136359503,
+    "average_ground_speed_kmh": 43.38685376557426,
+    "average_altitude_m": 1279.7194786079524,
+    "travel_direction_deg": 177.65239992292953,
+    "travel_direction": "South",
+    "radar_coverage_pct": 86.01137066666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 45.34036621836475,
+      "1300": 46.503637829274716,
+      "1700": 48.29480159893052,
+      "1900": 49.3078189230384,
+      "2100": 51.3727636077644,
+      "500": 42.11774984276804,
+      "700": 43.21239898557062,
+      "900": 44.189664946108145
+    }
   },
   {
     "synthetic": true,
@@ -17449,7 +18219,29 @@
     },
     "observed_transport_cm2_per_km": 661172.0060340308,
     "integrated_hours": 0.9991666666666668,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 11123.63040805643,
+    "average_bird_traffic": 657201.4221844374,
+    "average_ground_speed_kmh": 60.64532394407951,
+    "average_altitude_m": 1183.2500675765455,
+    "travel_direction_deg": 192.72657125861045,
+    "travel_direction": "South",
+    "radar_coverage_pct": 90.948534,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 28.083136260676767,
+      "1300": 32.13880139821742,
+      "1500": 33.80822528960972,
+      "1700": 33.059240492468184,
+      "1900": 30.29473658834509,
+      "2100": 27.263067355122928,
+      "2300": 24.002228271112287,
+      "2500": 22.5263857769061,
+      "300": 10.21133593441225,
+      "500": 13.007488402358005,
+      "700": 17.279659280013227,
+      "900": 22.64709545449668
+    }
   },
   {
     "synthetic": true,
@@ -17964,7 +18756,29 @@
     },
     "observed_transport_cm2_per_km": 5734947.008080168,
     "integrated_hours": 6.999999999999997,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 21292.809577734803,
+    "average_bird_traffic": 816201.5498291608,
+    "average_ground_speed_kmh": 52.63632699837597,
+    "average_altitude_m": 1406.9072942729736,
+    "travel_direction_deg": 190.8143236994688,
+    "travel_direction": "South",
+    "radar_coverage_pct": 94.49567486363637,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 11.546320499604112,
+      "1500": 15.21944067496351,
+      "1700": 17.746337556311254,
+      "1900": 20.676953570895865,
+      "2100": 23.546033597232228,
+      "2300": 26.77885768603501,
+      "2500": 29.43407739235819,
+      "2700": 29.960541817889663,
+      "300": 15.574725699604606,
+      "500": 15.257242432739687,
+      "700": 13.470456106706443,
+      "900": 12.581890838289793
+    }
   },
   {
     "synthetic": true,
@@ -18154,7 +18968,19 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 375.5181140438611,
+    "average_bird_traffic": 2463.873793049139,
+    "average_ground_speed_kmh": 25.00159315468585,
+    "average_altitude_m": 701.4390106636561,
+    "travel_direction_deg": 197.6016942888439,
+    "travel_direction": "South",
+    "radar_coverage_pct": 10.846798333333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "300": 31.08057668925883,
+      "500": 34.25922711391342
+    }
   },
   {
     "synthetic": true,
@@ -18504,7 +19330,24 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 506.2712975428451,
+    "average_bird_traffic": 9351.679968899492,
+    "average_ground_speed_kmh": 31.052790963763517,
+    "average_altitude_m": 880.0175765330605,
+    "travel_direction_deg": 189.3653045685511,
+    "travel_direction": "South",
+    "radar_coverage_pct": 47.80071833333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1300": 44.69737559768604,
+      "1500": 46.914352142828,
+      "1700": 49.2573241551553,
+      "1900": 51.421059486964204,
+      "300": 32.15567601636191,
+      "500": 34.045094747636895,
+      "700": 36.567527007502726
+    }
   },
   {
     "synthetic": true,
@@ -18729,7 +19572,20 @@
     },
     "observed_transport_cm2_per_km": 284.4307313736548,
     "integrated_hours": 1.0022222222222221,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 41.568780088869325,
+    "average_bird_traffic": 283.14391907278196,
+    "average_ground_speed_kmh": 22.025629285362342,
+    "average_altitude_m": 811.1491965676883,
+    "travel_direction_deg": 148.05568440565563,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 7.510472666666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1700": 22.80550839242183,
+      "300": 21.446790507379426,
+      "500": 21.69419538432835
+    }
   },
   {
     "synthetic": true,
@@ -19039,7 +19895,23 @@
     },
     "observed_transport_cm2_per_km": 507.9363123701257,
     "integrated_hours": 0.49916666666666665,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 59.872875809114795,
+    "average_bird_traffic": 1017.5685723608528,
+    "average_ground_speed_kmh": 20.27406892551797,
+    "average_altitude_m": 717.0524884305673,
+    "travel_direction_deg": 139.6327536254504,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 15.230401000000002,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 27.990067370941546,
+      "1300": 28.79673867958642,
+      "1500": 29.08877214897587,
+      "500": 21.48000518538097,
+      "700": 24.18261416163157,
+      "900": 26.4560937628828
+    }
   },
   {
     "synthetic": true,
@@ -19429,7 +20301,25 @@
     },
     "observed_transport_cm2_per_km": 858.9108216817135,
     "integrated_hours": 1.0008333333333332,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 38.78522510847597,
+    "average_bird_traffic": 665.6675626020211,
+    "average_ground_speed_kmh": 25.858733988890247,
+    "average_altitude_m": 812.3299813492808,
+    "travel_direction_deg": 152.43280815727243,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 11.647217333333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 31.411220686789676,
+      "1300": 32.32954044034778,
+      "1500": 28.041640034448182,
+      "1700": 27.99449317862297,
+      "300": 19.94254348178878,
+      "500": 21.771757330490477,
+      "700": 23.912924824935686,
+      "900": 29.627934719940654
+    }
   },
   {
     "synthetic": true,
@@ -19784,7 +20674,24 @@
     },
     "observed_transport_cm2_per_km": 2990.4017732244683,
     "integrated_hours": 1.9938888888888888,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 96.71071929384584,
+    "average_bird_traffic": 1513.6074422391223,
+    "average_ground_speed_kmh": 28.331918008402486,
+    "average_altitude_m": 972.9091648964454,
+    "travel_direction_deg": 190.3264136651962,
+    "travel_direction": "South",
+    "radar_coverage_pct": 17.10801916666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 11.83504215874703,
+      "1300": 11.616573150455475,
+      "1500": 15.021576562242341,
+      "300": 7.8118935336079725,
+      "500": 8.092724169217659,
+      "700": 8.543508845250297,
+      "900": 8.93587794011245
+    }
   },
   {
     "synthetic": true,
@@ -20329,7 +21236,30 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1028.4739474517316,
+    "average_bird_traffic": 29626.562823266948,
+    "average_ground_speed_kmh": 34.085744797091735,
+    "average_altitude_m": 1095.634188673927,
+    "travel_direction_deg": 38.628971047625875,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 57.9518255,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 48.200712519309704,
+      "1300": 50.920281513686874,
+      "1500": 56.012684089643855,
+      "1700": 54.058733786079316,
+      "1900": 55.32067615490369,
+      "2100": 56.03378730773285,
+      "2300": 53.37670642752528,
+      "2500": 54.51920255383154,
+      "2700": 55.891517374760014,
+      "300": 35.980446029474,
+      "500": 38.48680072599183,
+      "700": 41.55768602734018,
+      "900": 44.68098307630317
+    }
   },
   {
     "synthetic": true,
@@ -20874,7 +21804,30 @@
     },
     "observed_transport_cm2_per_km": 441567.66044578434,
     "integrated_hours": 1.9975,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 5962.517184247317,
+    "average_bird_traffic": 223759.3238083967,
+    "average_ground_speed_kmh": 47.893346093042354,
+    "average_altitude_m": 1403.8387926324644,
+    "travel_direction_deg": 27.561215893015635,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 85.22591266666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 42.199129331390814,
+      "1300": 44.735471962082215,
+      "1500": 46.58202769335212,
+      "1700": 49.78772882913553,
+      "1900": 53.145366798681216,
+      "2100": 56.364528382056264,
+      "2300": 59.124452044634666,
+      "2500": 61.90714466531149,
+      "2700": 62.45301343743085,
+      "300": 46.031717028242596,
+      "500": 42.34916820920536,
+      "700": 41.61001525409903,
+      "900": 41.28084283956671
+    }
   },
   {
     "synthetic": true,
@@ -21419,7 +22372,30 @@
     },
     "observed_transport_cm2_per_km": 6997104.323061158,
     "integrated_hours": 8.000277777777775,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 18153.41035204901,
+    "average_bird_traffic": 772932.9530522546,
+    "average_ground_speed_kmh": 50.506124320233106,
+    "average_altitude_m": 1519.5506154180234,
+    "travel_direction_deg": 355.40917373865096,
+    "travel_direction": "North",
+    "radar_coverage_pct": 93.48920076515151,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 15.421285003318296,
+      "1300": 16.772822520329065,
+      "1500": 18.390050080835273,
+      "1700": 17.882195977240038,
+      "1900": 19.302190548437103,
+      "2100": 20.951180002991865,
+      "2300": 21.982227053686668,
+      "2500": 23.761717629884167,
+      "2700": 26.40838287552152,
+      "300": 11.403802539679955,
+      "500": 15.834036142990966,
+      "700": 15.113345108314421,
+      "900": 14.70124982101387
+    }
   },
   {
     "synthetic": true,
@@ -21874,7 +22850,27 @@
     },
     "observed_transport_cm2_per_km": 17450.86924191795,
     "integrated_hours": 1.0022222222222221,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 1273.8482518409398,
+    "average_bird_traffic": 26961.266600267903,
+    "average_ground_speed_kmh": 26.50055232420902,
+    "average_altitude_m": 1307.40169860771,
+    "travel_direction_deg": 75.07014748568673,
+    "travel_direction": "East",
+    "radar_coverage_pct": 38.72306991666667,
+    "observation_completeness_pct": 83.33333333333334,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 38.265712171682594,
+      "1300": 40.948874452563324,
+      "1500": 42.725369114724174,
+      "1700": 43.544919018854266,
+      "2300": 42.98403178408551,
+      "2500": 42.81956378026352,
+      "300": 25.444941119505916,
+      "500": 28.30679125578465,
+      "700": 31.577963479058614,
+      "900": 35.00587427074784
+    }
   },
   {
     "synthetic": true,
@@ -22359,7 +23355,28 @@
     },
     "observed_transport_cm2_per_km": 77427.00580208216,
     "integrated_hours": 5.25,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 922.3888822339939,
+    "average_bird_traffic": 13723.084027307297,
+    "average_ground_speed_kmh": 19.646367586010758,
+    "average_altitude_m": 1171.2189128325006,
+    "travel_direction_deg": 100.02904923741346,
+    "travel_direction": "East",
+    "radar_coverage_pct": 54.63284082575757,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 20.57873908145798,
+      "1300": 23.50661956778633,
+      "1500": 23.016152028029083,
+      "1700": 23.796289041245984,
+      "1900": 25.082356760124796,
+      "2100": 27.007122406256446,
+      "2300": 28.704773645126732,
+      "300": 18.40609137071105,
+      "500": 18.489969007726003,
+      "700": 18.78505793933522,
+      "900": 17.52707758307234
+    }
   },
   {
     "synthetic": true,
@@ -22814,7 +23831,27 @@
     },
     "observed_transport_cm2_per_km": 124337.10300646372,
     "integrated_hours": 1.9913888888888889,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 2541.5507127930714,
+    "average_bird_traffic": 62410.52728504129,
+    "average_ground_speed_kmh": 27.29512253251076,
+    "average_altitude_m": 1151.5407580167416,
+    "travel_direction_deg": 208.2448844850108,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 70.855775,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 12.921372687706175,
+      "1300": 13.482947603030109,
+      "1500": 13.556023756510376,
+      "1700": 13.186461751802627,
+      "1900": 12.557783896565065,
+      "2100": 12.241723071911382,
+      "300": 10.79595087355636,
+      "500": 11.733349009296576,
+      "700": 12.076694841295698,
+      "900": 12.083274478094717
+    }
   },
   {
     "synthetic": true,
@@ -23359,7 +24396,30 @@
     },
     "observed_transport_cm2_per_km": 3002415.03318275,
     "integrated_hours": 7.332777777777776,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 11234.40590641412,
+    "average_bird_traffic": 384673.00429889053,
+    "average_ground_speed_kmh": 47.467201782880416,
+    "average_altitude_m": 1421.5554510867323,
+    "travel_direction_deg": 194.4230993577649,
+    "travel_direction": "South",
+    "radar_coverage_pct": 88.60712157142858,
+    "observation_completeness_pct": 96.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 62.93958737880105,
+      "1300": 74.49131980928999,
+      "1500": 78.64618949738282,
+      "1700": 72.59991520171238,
+      "1900": 74.30927532203312,
+      "2100": 68.83723466969964,
+      "2300": 72.30108689325728,
+      "2500": 77.4590953284843,
+      "2700": 77.98422007635124,
+      "300": 50.38753778686575,
+      "500": 53.283512066439826,
+      "700": 56.300334640740545,
+      "900": 59.39275912761372
+    }
   },
   {
     "synthetic": true,
@@ -23904,7 +24964,30 @@
     },
     "observed_transport_cm2_per_km": 1359828.628395583,
     "integrated_hours": 2.005,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 13962.783224342678,
+    "average_bird_traffic": 679515.10425091,
+    "average_ground_speed_kmh": 58.08638125001537,
+    "average_altitude_m": 1402.4397104862228,
+    "travel_direction_deg": 195.93934058732032,
+    "travel_direction": "South",
+    "radar_coverage_pct": 92.12298016666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 51.74608016592368,
+      "1300": 55.35754491363859,
+      "1500": 59.74612565380462,
+      "1700": 63.61781509172929,
+      "1900": 66.56921822783816,
+      "2100": 68.45359791580447,
+      "2300": 69.24935017480215,
+      "2500": 72.76141078101955,
+      "2700": 64.27956281320742,
+      "300": 44.521509842348664,
+      "500": 46.04952295227601,
+      "700": 46.95148932131456,
+      "900": 48.01688166705432
+    }
   },
   {
     "synthetic": true,
@@ -24289,7 +25372,25 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 613.9756972391453,
+    "average_bird_traffic": 17474.57489790757,
+    "average_ground_speed_kmh": 34.92257211578229,
+    "average_altitude_m": 942.7681223980483,
+    "travel_direction_deg": 212.86065617014884,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 32.33842016666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 18.021541096053884,
+      "1300": 18.506462531879137,
+      "1500": 17.931389485678302,
+      "1700": 16.825671081779113,
+      "300": 14.402545193464395,
+      "500": 15.41339486723928,
+      "700": 16.955113657365608,
+      "900": 17.716298586415874
+    }
   },
   {
     "synthetic": true,
@@ -24519,7 +25620,16 @@
     },
     "observed_transport_cm2_per_km": 308.42705317459865,
     "integrated_hours": 0.4986111111111111,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 47.13682517680108,
+    "average_bird_traffic": 618.5723629128441,
+    "average_ground_speed_kmh": 20.02059203230102,
+    "average_altitude_m": 810.5679947108817,
+    "travel_direction_deg": 149.1943650097168,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 14.213045999999999,
+    "observation_completeness_pct": 50.0,
+    "flight_speed_by_altitude_kmh": null
   },
   {
     "synthetic": true,
@@ -24904,7 +26014,25 @@
     },
     "observed_transport_cm2_per_km": 773.5065738041492,
     "integrated_hours": 1.005,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 36.68012109855768,
+    "average_bird_traffic": 467.5568842562868,
+    "average_ground_speed_kmh": 20.252468108934657,
+    "average_altitude_m": 853.9103094344475,
+    "travel_direction_deg": 144.49181393827692,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 12.118491833333332,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 6.2910174280135855,
+      "1500": 5.687762490988905,
+      "1700": 8.235537033767631,
+      "1900": 5.685452410631076,
+      "300": 10.79158647154791,
+      "500": 10.118840602204793,
+      "700": 7.100182137838272,
+      "900": 6.799742708672557
+    }
   },
   {
     "synthetic": true,
@@ -25359,7 +26487,27 @@
     },
     "observed_transport_cm2_per_km": 4041.632440830157,
     "integrated_hours": 2.0011111111111113,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 94.94469635148496,
+    "average_bird_traffic": 2021.1274154385765,
+    "average_ground_speed_kmh": 32.02537218170269,
+    "average_altitude_m": 903.3992071112468,
+    "travel_direction_deg": 199.04626442243583,
+    "travel_direction": "South",
+    "radar_coverage_pct": 16.6517055,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 45.623585954751604,
+      "1300": 47.5292531996307,
+      "1500": 48.49421073840534,
+      "1700": 41.68459191509967,
+      "2100": 40.99753610329103,
+      "2300": 41.03129665401689,
+      "300": 27.009166054239994,
+      "500": 30.64190525753789,
+      "700": 34.40134155754945,
+      "900": 37.695945269186595
+    }
   },
   {
     "synthetic": true,
@@ -25904,7 +27052,30 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 1400.881974189244,
+    "average_bird_traffic": 49562.6202825913,
+    "average_ground_speed_kmh": 40.17326940117202,
+    "average_altitude_m": 1143.1509483724085,
+    "travel_direction_deg": 41.765658244519884,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 62.900209333333336,
+    "observation_completeness_pct": 83.33333333333334,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 44.60706538139602,
+      "1300": 46.924844394280406,
+      "1500": 48.7267349713147,
+      "1700": 49.9975042675555,
+      "1900": 50.85796620892623,
+      "2100": 51.94765379258069,
+      "2300": 45.93015950733607,
+      "2500": 45.81402413342354,
+      "2700": 45.65135181235837,
+      "300": 36.16158836331297,
+      "500": 37.64566950921059,
+      "700": 44.43769037495203,
+      "900": 46.85394957740482
+    }
   },
   {
     "synthetic": true,
@@ -26449,7 +27620,30 @@
     },
     "observed_transport_cm2_per_km": 3396198.278063798,
     "integrated_hours": 7.997777777777776,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 8641.874252076996,
+    "average_bird_traffic": 391761.7691222446,
+    "average_ground_speed_kmh": 48.60830601591169,
+    "average_altitude_m": 1395.2595210778268,
+    "travel_direction_deg": 23.66741108379782,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 89.29805229545455,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 35.640272384833374,
+      "1300": 40.16298123686343,
+      "1500": 44.038640488654785,
+      "1700": 46.65221861633495,
+      "1900": 47.758277073718126,
+      "2100": 72.69914174374641,
+      "2300": 46.787676220941805,
+      "2500": 18.060360544265233,
+      "2700": 69.78110780894832,
+      "300": 25.27530222263448,
+      "500": 26.498916830616224,
+      "700": 27.953451389072526,
+      "900": 31.322330387474715
+    }
   },
   {
     "synthetic": true,
@@ -26994,7 +28188,30 @@
     },
     "observed_transport_cm2_per_km": 1908151.6793679825,
     "integrated_hours": 2.0025000000000004,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 23345.71678059551,
+    "average_bird_traffic": 953150.4741742152,
+    "average_ground_speed_kmh": 48.6058060763642,
+    "average_altitude_m": 1437.168104673351,
+    "travel_direction_deg": 17.452192930508552,
+    "travel_direction": "North",
+    "radar_coverage_pct": 95.09275883333335,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 69.41824928879647,
+      "1300": 75.36979148956122,
+      "1500": 76.7683734277756,
+      "1700": 75.8604870224984,
+      "1900": 77.61426786772819,
+      "2100": 79.33653030886504,
+      "2300": 81.14346921349569,
+      "2500": 83.14453219130904,
+      "2700": 84.93056150533414,
+      "300": 61.817006111137665,
+      "500": 63.88873012540501,
+      "700": 65.62931255448669,
+      "900": 67.40213688863447
+    }
   },
   {
     "synthetic": true,
@@ -27509,7 +28726,29 @@
     },
     "observed_transport_cm2_per_km": 38623.59217403459,
     "integrated_hours": 1.9980555555555555,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 1204.4648684804679,
+    "average_bird_traffic": 19298.256883120062,
+    "average_ground_speed_kmh": 25.766494926646423,
+    "average_altitude_m": 1314.9247463283255,
+    "travel_direction_deg": 71.95648413581637,
+    "travel_direction": "East",
+    "radar_coverage_pct": 36.901556,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 24.735367917612244,
+      "1300": 26.413303605732033,
+      "1500": 28.47497832576699,
+      "1700": 30.644532221937844,
+      "1900": 32.67703512621588,
+      "2100": 34.34197313411989,
+      "2300": 35.43392843743238,
+      "2500": 36.05099416959927,
+      "300": 24.983126518575222,
+      "500": 23.9628045068601,
+      "700": 23.475383485169704,
+      "900": 23.849600046188577
+    }
   },
   {
     "synthetic": true,
@@ -28054,7 +29293,30 @@
     },
     "observed_transport_cm2_per_km": 45250.13878306559,
     "integrated_hours": 4.75,
-    "dates_with_integrated_intervals": 1
+    "dates_with_integrated_intervals": 1,
+    "average_bird_activity": 844.5116192285658,
+    "average_bird_traffic": 15726.67016727098,
+    "average_ground_speed_kmh": 21.63142421968922,
+    "average_altitude_m": 1179.6546847294867,
+    "travel_direction_deg": 118.97793171327812,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 43.68962123809524,
+    "observation_completeness_pct": 96.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 9.655109467545548,
+      "1300": 9.678447106436504,
+      "1500": 9.290215857004755,
+      "1700": 8.457231580209665,
+      "1900": 7.668565595649015,
+      "2100": 7.273887819752789,
+      "2300": 7.291098686407932,
+      "2500": 4.46160558301717,
+      "2700": 4.9180348860757555,
+      "300": 8.968699208177494,
+      "500": 12.294558621407955,
+      "700": 9.189518194490084,
+      "900": 9.26697869502287
+    }
   },
   {
     "synthetic": true,
@@ -28599,7 +29861,30 @@
     },
     "observed_transport_cm2_per_km": 125304.27124071262,
     "integrated_hours": 2.0044444444444443,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 2068.566852788662,
+    "average_bird_traffic": 62484.387543859855,
+    "average_ground_speed_kmh": 30.71110739305215,
+    "average_altitude_m": 1165.2334102657392,
+    "travel_direction_deg": 225.6953668782368,
+    "travel_direction": "Southwest",
+    "radar_coverage_pct": 67.20526616666666,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 41.63311786916265,
+      "1300": 43.558599767484154,
+      "1500": 45.0109736535746,
+      "1700": 46.12512158742124,
+      "1900": 47.076175206202215,
+      "2100": 47.976082673343356,
+      "2300": 48.85431780643065,
+      "2500": 49.85951198224265,
+      "2700": 56.53473353689502,
+      "300": 32.257886681881374,
+      "500": 34.40635330858668,
+      "700": 36.79134960005316,
+      "900": 39.29055980906326
+    }
   },
   {
     "synthetic": true,
@@ -29019,7 +30304,26 @@
     },
     "observed_transport_cm2_per_km": 559586.9041085215,
     "integrated_hours": 2.006111111111111,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 7142.471837714296,
+    "average_bird_traffic": 278908.051214913,
+    "average_ground_speed_kmh": 44.44139652298475,
+    "average_altitude_m": 1304.1356538156274,
+    "travel_direction_deg": 179.578419524576,
+    "travel_direction": "South",
+    "radar_coverage_pct": 84.76959916666667,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 43.90291598827578,
+      "1300": 46.48480120322464,
+      "1500": 49.84265352910099,
+      "1700": 50.18754079523371,
+      "1900": 51.134578839208345,
+      "2100": 51.953336700253516,
+      "500": 37.70012442972309,
+      "700": 39.286794270268,
+      "900": 41.3687829874844
+    }
   },
   {
     "synthetic": true,
@@ -29564,7 +30868,30 @@
     },
     "observed_transport_cm2_per_km": 6396119.014114198,
     "integrated_hours": 7.999166666666664,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 16208.219992895616,
+    "average_bird_traffic": 736701.4860067992,
+    "average_ground_speed_kmh": 56.640825471227735,
+    "average_altitude_m": 1295.0786809247595,
+    "travel_direction_deg": 191.7721429584864,
+    "travel_direction": "South",
+    "radar_coverage_pct": 92.72210443181818,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 19.81472838014044,
+      "1300": 32.13880139821742,
+      "1500": 24.513832982286615,
+      "1700": 25.40278902438972,
+      "1900": 25.485845079620475,
+      "2100": 25.404550476177576,
+      "2300": 25.39054297857365,
+      "2500": 25.980231584632143,
+      "2700": 29.960541817889663,
+      "300": 12.893030817008428,
+      "500": 14.132365417548847,
+      "700": 15.375057693359835,
+      "900": 17.614493146393237
+    }
   },
   {
     "synthetic": true,
@@ -29914,7 +31241,24 @@
     },
     "observed_transport_cm2_per_km": null,
     "integrated_hours": 0.0,
-    "dates_with_integrated_intervals": 0
+    "dates_with_integrated_intervals": 0,
+    "average_bird_activity": 440.89470579335307,
+    "average_bird_traffic": 5907.776880974316,
+    "average_ground_speed_kmh": 28.02719205922468,
+    "average_altitude_m": 790.7282935983583,
+    "travel_direction_deg": 193.49309564033808,
+    "travel_direction": "South",
+    "radar_coverage_pct": 29.323758333333334,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1300": 44.69737559768604,
+      "1500": 46.914352142828,
+      "1700": 49.2573241551553,
+      "1900": 51.421059486964204,
+      "300": 31.618126352810364,
+      "500": 34.15216093077516,
+      "700": 36.567527007502726
+    }
   },
   {
     "synthetic": true,
@@ -30289,7 +31633,25 @@
     },
     "observed_transport_cm2_per_km": 792.3670437437804,
     "integrated_hours": 1.5013888888888887,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 50.72082794899206,
+    "average_bird_traffic": 650.3562457168174,
+    "average_ground_speed_kmh": 21.149849105440158,
+    "average_altitude_m": 764.1008424991278,
+    "travel_direction_deg": 143.84276662743272,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 11.370436833333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 27.990067370941546,
+      "1300": 28.79673867958642,
+      "1500": 29.08877214897587,
+      "1700": 22.80550839242183,
+      "300": 21.446790507379426,
+      "500": 21.58710028485466,
+      "700": 24.18261416163157,
+      "900": 26.4560937628828
+    }
   },
   {
     "synthetic": true,
@@ -30679,7 +32041,25 @@
     },
     "observed_transport_cm2_per_km": 3849.312594906182,
     "integrated_hours": 2.9947222222222223,
-    "dates_with_integrated_intervals": 3
+    "dates_with_integrated_intervals": 3,
+    "average_bird_activity": 67.7479722011609,
+    "average_bird_traffic": 1089.6375024205718,
+    "average_ground_speed_kmh": 27.09532599864637,
+    "average_altitude_m": 892.6195731228631,
+    "travel_direction_deg": 170.62650950911188,
+    "travel_direction": "South",
+    "radar_coverage_pct": 14.377618250000001,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 21.623131422768353,
+      "1300": 21.973056795401625,
+      "1500": 21.53160829834526,
+      "1700": 27.99449317862297,
+      "300": 13.877218507698375,
+      "500": 14.932240749854069,
+      "700": 16.228216835092994,
+      "900": 22.73058245999792
+    }
   },
   {
     "synthetic": true,
@@ -31194,7 +32574,29 @@
     },
     "observed_transport_cm2_per_km": 219214.9780504638,
     "integrated_hours": 8.243611111111111,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 1579.2626156226681,
+    "average_bird_traffic": 34364.9593042055,
+    "average_ground_speed_kmh": 24.480680814243513,
+    "average_altitude_m": 1210.0537898189841,
+    "travel_direction_deg": 117.53740168107034,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 54.737228580808086,
+    "observation_completeness_pct": 97.2972972972973,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 21.05318714200218,
+      "1300": 22.855347306602468,
+      "1500": 23.173944136760618,
+      "1700": 23.502084120990293,
+      "1900": 18.82007032834493,
+      "2100": 22.085322628141423,
+      "2300": 33.46452635811299,
+      "2500": 42.81956378026352,
+      "300": 18.263268683621092,
+      "500": 19.255019570133307,
+      "700": 20.30619354975619,
+      "900": 19.174875202502403
+    }
   },
   {
     "synthetic": true,
@@ -31739,7 +33141,30 @@
     },
     "observed_transport_cm2_per_km": 7438671.983506942,
     "integrated_hours": 9.997777777777776,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 8381.467161249353,
+    "average_bird_traffic": 342106.27989463945,
+    "average_ground_speed_kmh": 44.161738403455736,
+    "average_altitude_m": 1339.6745322414718,
+    "travel_direction_deg": 20.42316874981825,
+    "travel_direction": "North",
+    "radar_coverage_pct": 78.88897964393938,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 35.27370895133961,
+      "1300": 36.02433600602282,
+      "1500": 37.19136792760373,
+      "1700": 45.115024241533945,
+      "1900": 47.246855291121385,
+      "2100": 44.44983189759366,
+      "2300": 43.118012924833586,
+      "2500": 50.523802378584676,
+      "2700": 48.25097122923746,
+      "300": 32.34910290671764,
+      "500": 32.22333502606271,
+      "700": 32.76034879658455,
+      "900": 33.55435857896125
+    }
   },
   {
     "synthetic": true,
@@ -32284,7 +33709,30 @@
     },
     "observed_transport_cm2_per_km": 4362243.661578333,
     "integrated_hours": 9.337777777777776,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 8603.721609331982,
+    "average_bird_traffic": 360554.22781590273,
+    "average_ground_speed_kmh": 46.825385049559365,
+    "average_altitude_m": 1255.5877613236678,
+    "travel_direction_deg": 201.06416844891478,
+    "travel_direction": "South",
+    "radar_coverage_pct": 71.02284063492064,
+    "observation_completeness_pct": 97.2972972972973,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 42.733667423126704,
+      "1300": 50.92821804211158,
+      "1500": 54.01745757266759,
+      "1700": 57.85222633373248,
+      "1900": 70.43924677493564,
+      "2100": 68.58147683376951,
+      "2300": 70.26659574762053,
+      "2500": 75.89320047932938,
+      "2700": 73.41600098863664,
+      "300": 39.92478265238614,
+      "500": 42.815892980934194,
+      "700": 38.69247718350537,
+      "900": 41.7086464603613
+    }
   },
   {
     "synthetic": true,
@@ -32769,7 +34217,28 @@
     },
     "observed_transport_cm2_per_km": 5123.566067808904,
     "integrated_hours": 3.504722222222222,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 62.07729201537727,
+    "average_bird_traffic": 1119.188192460514,
+    "average_ground_speed_kmh": 24.91525452271514,
+    "average_altitude_m": 865.0374055604541,
+    "travel_direction_deg": 166.8847485065931,
+    "travel_direction": "South",
+    "radar_coverage_pct": 14.35068813333333,
+    "observation_completeness_pct": 83.33333333333334,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 32.51272977917227,
+      "1300": 47.5292531996307,
+      "1500": 34.225394655933194,
+      "1700": 19.385221994211648,
+      "1900": 5.685452410631076,
+      "2100": 40.99753610329103,
+      "2300": 41.03129665401689,
+      "300": 16.19744633244527,
+      "500": 16.959862153982492,
+      "700": 20.750761847693862,
+      "900": 22.247843988929574
+    }
   },
   {
     "synthetic": true,
@@ -33314,7 +34783,30 @@
     },
     "observed_transport_cm2_per_km": 209178.00219781278,
     "integrated_hours": 8.7525,
-    "dates_with_integrated_intervals": 5
+    "dates_with_integrated_intervals": 5,
+    "average_bird_activity": 1372.5144468325652,
+    "average_bird_traffic": 32503.1048647503,
+    "average_ground_speed_kmh": 26.036342179795927,
+    "average_altitude_m": 1219.937613774517,
+    "travel_direction_deg": 128.13983737754018,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 49.265481134920634,
+    "observation_completeness_pct": 97.2972972972973,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 25.462364518205728,
+      "1300": 26.577479470714668,
+      "1500": 27.41547146938514,
+      "1700": 27.96184771143993,
+      "1900": 28.433303345983667,
+      "2100": 28.968382824062434,
+      "2300": 29.54495228462191,
+      "2500": 35.057905929275435,
+      "2700": 30.726384211485385,
+      "300": 21.487259659738587,
+      "500": 26.267517436360354,
+      "700": 23.08742381485124,
+      "900": 24.192935410872167
+    }
   },
   {
     "synthetic": true,
@@ -33859,7 +35351,30 @@
     },
     "observed_transport_cm2_per_km": 5304349.95743178,
     "integrated_hours": 10.000277777777775,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 11129.49100228725,
+    "average_bird_traffic": 464824.95452635037,
+    "average_ground_speed_kmh": 45.7957938311493,
+    "average_altitude_m": 1325.1928580411954,
+    "travel_direction_deg": 27.521702886996223,
+    "travel_direction": "Northeast",
+    "radar_coverage_pct": 82.43034015404041,
+    "observation_completeness_pct": 97.2972972972973,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 49.88852901834194,
+      "1300": 49.90908855036978,
+      "1500": 52.45982486954291,
+      "1700": 57.50340330212961,
+      "1900": 58.74350371679085,
+      "2100": 67.05350198932757,
+      "2300": 60.358490075242216,
+      "2500": 57.540862265076704,
+      "2700": 66.78767370888028,
+      "300": 41.08463223236171,
+      "500": 42.67777215507728,
+      "700": 46.320643652414084,
+      "900": 48.86057682592464
+    }
   },
   {
     "synthetic": true,
@@ -34404,7 +35919,30 @@
     },
     "observed_transport_cm2_per_km": 6955705.91822272,
     "integrated_hours": 10.005277777777774,
-    "dates_with_integrated_intervals": 4
+    "dates_with_integrated_intervals": 4,
+    "average_bird_activity": 7930.528845467755,
+    "average_bird_traffic": 340505.7713675621,
+    "average_ground_speed_kmh": 43.03647135114573,
+    "average_altitude_m": 1129.980876112915,
+    "travel_direction_deg": 188.27955510969576,
+    "travel_direction": "South",
+    "radar_coverage_pct": 68.93848731060606,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 31.85882218420811,
+      "1300": 42.45144485058818,
+      "1500": 36.446167909125556,
+      "1700": 40.08759675888043,
+      "1900": 40.93238146492437,
+      "2100": 38.67894358821554,
+      "2300": 25.39054297857365,
+      "2500": 25.980231584632143,
+      "2700": 29.960541817889663,
+      "300": 22.255578584909397,
+      "500": 28.661550259349028,
+      "700": 29.178246186951686,
+      "900": 29.491638066938823
+    }
   },
   {
     "synthetic": true,
@@ -34779,7 +36317,25 @@
     },
     "observed_transport_cm2_per_km": 792.3670437437804,
     "integrated_hours": 1.5013888888888887,
-    "dates_with_integrated_intervals": 2
+    "dates_with_integrated_intervals": 2,
+    "average_bird_activity": 50.72082794899206,
+    "average_bird_traffic": 650.3562457168174,
+    "average_ground_speed_kmh": 21.149849105440158,
+    "average_altitude_m": 764.1008424991278,
+    "travel_direction_deg": 143.84276662743272,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 11.370436833333333,
+    "observation_completeness_pct": 100.0,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 27.990067370941546,
+      "1300": 28.79673867958642,
+      "1500": 29.08877214897587,
+      "1700": 22.80550839242183,
+      "300": 21.446790507379426,
+      "500": 21.58710028485466,
+      "700": 24.18261416163157,
+      "900": 26.4560937628828
+    }
   },
   {
     "synthetic": true,
@@ -35324,7 +36880,30 @@
     },
     "observed_transport_cm2_per_km": 12024288.36278382,
     "integrated_hours": 31.072499999999998,
-    "dates_with_integrated_intervals": 16
+    "dates_with_integrated_intervals": 16,
+    "average_bird_activity": 4856.73204483502,
+    "average_bird_traffic": 192483.90975917742,
+    "average_ground_speed_kmh": 35.70472702741035,
+    "average_altitude_m": 1183.171425543786,
+    "travel_direction_deg": 148.97835054644915,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 56.5051222677395,
+    "observation_completeness_pct": 96.12403100775194,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 30.853452611237774,
+      "1300": 33.1263628592104,
+      "1500": 35.059975450573916,
+      "1700": 41.271322916244166,
+      "1900": 45.636272682209935,
+      "2100": 44.891615814274566,
+      "2300": 47.88940281285168,
+      "2500": 59.07429684157379,
+      "2700": 60.83348610893704,
+      "300": 27.8502181418783,
+      "500": 30.253178520075803,
+      "700": 29.629746268602645,
+      "900": 31.39311991715467
+    }
   },
   {
     "synthetic": true,
@@ -35869,6 +37448,29 @@
     },
     "observed_transport_cm2_per_km": 12474841.383910691,
     "integrated_hours": 33.26555555555555,
-    "dates_with_integrated_intervals": 18
+    "dates_with_integrated_intervals": 18,
+    "average_bird_activity": 5123.329044096812,
+    "average_bird_traffic": 209720.04440178335,
+    "average_ground_speed_kmh": 34.83612595686253,
+    "average_altitude_m": 1128.8953669025589,
+    "travel_direction_deg": 143.04742742909244,
+    "travel_direction": "Southeast",
+    "radar_coverage_pct": 53.503629997114,
+    "observation_completeness_pct": 98.44961240310077,
+    "flight_speed_by_altitude_kmh": {
+      "1100": 35.7687653761248,
+      "1300": 39.77022732862488,
+      "1500": 37.60700608043989,
+      "1700": 38.31144082697182,
+      "1900": 41.46911169211273,
+      "2100": 45.05484896820688,
+      "2300": 41.64073803157576,
+      "2500": 42.23555359466729,
+      "2700": 48.62938856125021,
+      "300": 27.000291344064,
+      "500": 29.864751964936,
+      "700": 31.034205896005798,
+      "900": 32.599170305440076
+    }
   }
 ]

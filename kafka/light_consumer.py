@@ -32,6 +32,7 @@ UPSERT = """
         max_value = EXCLUDED.max_value,
         fetched_at = EXCLUDED.fetched_at,
         source = EXCLUDED.source
+    WHERE EXCLUDED.fetched_at >= light_pollution.fetched_at
 """
 
 

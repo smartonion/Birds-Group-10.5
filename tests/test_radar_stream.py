@@ -60,7 +60,7 @@ def test_worker_checks_runtime_before_kafka(cfg, monkeypatch, ready):
         steps.append("publisher")
         return Mock()
 
-    monkeypatch.setattr(cli, "scientific_call", check)
+    monkeypatch.setattr(jobs, "scientific_call", check)
     monkeypatch.setattr(cli, "Publisher", publisher)
     monkeypatch.setattr(cli, "consume", lambda *args: steps.append("subscribe"))
     args = cli.parser().parse_args(["worker", "--limit", "1"])
@@ -71,6 +71,36 @@ def test_worker_checks_runtime_before_kafka(cfg, monkeypatch, ready):
         with pytest.raises(RuntimeError, match="missing model"):
             cli.run(args)
         assert steps == ["runtime"]
+
+
+def test_live_worker_drains_backlog_and_leaves_next_job_on_low_disk(cfg, monkeypatch):
+    from radar_stream import live
+
+    publisher = Mock()
+    work = Mock()
+    storage = Mock()
+    # Startup, three consecutive jobs, then a drop below the reserve.
+    free = iter([live.WORKER_RESERVE] * 4 + [live.WORKER_RESERVE - 1] * 3 + [live.WORKER_RESERVE] * 2)
+    monkeypatch.setattr(live.shutil, "disk_usage", lambda path: Mock(free=next(free)))
+    monkeypatch.setattr(live, "check_worker_runtime", Mock())
+    monkeypatch.setattr(live, "work", work)
+    monkeypatch.setattr(live, "drain", storage)
+    committed = []
+    state = Mock()
+    monkeypatch.setattr(live.time, "sleep", Mock())
+
+    def consume(cfg, group, roles, handle, send, *, after_commit):
+        for job in range(len(committed),4):
+            handle(job)
+            committed.append(job)
+            after_commit()
+
+    monkeypatch.setattr(live, "consume", consume)
+    live.run_worker(cfg, publisher, state)
+    assert call("paused") in state.call_args_list
+    assert committed == [0, 1, 2, 3]
+    assert work.call_args_list == [call(cfg, publisher, job) for job in committed]
+    assert storage.call_args_list == [call(cfg)] * 4
 
 
 def test_fixture_direct_and_kafka_use_same_complete_bundle(cfg):
@@ -224,10 +254,13 @@ def test_retries_keep_logical_key_and_stop_at_limit(cfg, monkeypatch):
     assert jobs.make_job(cfg, NOAA)["job_id"] == job["job_id"]
     assert jobs.make_job(cfg, NOAA, wind=True)["job_id"] != job["job_id"]
     monkeypatch.setattr(
-        jobs, "scientific_call", lambda *args: dict(failure="temporary", retryable=True, stage="input")
+        jobs, "scientific_call", lambda *args: dict(failure="temporary", retryable=True, stage="input",
+                                                   cpu_time_s=2.5,peak_tree_rss_bytes=100,sampled_processes=3)
     )
     pub = Mock()
     jobs.work(cfg, pub, job)
+    failed = next(c.args[2] for c in pub.send.call_args_list if c.args[2].get("state")=="failed_attempt")
+    assert (failed["cpu_time_s"],failed["peak_tree_rss_bytes"],failed["sampled_processes"])==(2.5,100,3)
     next_job = pub.send.call_args.args[2]
     assert next_job["job_id"] == job["job_id"] and next_job["attempt"] == 2
     pub.reset_mock()
@@ -294,9 +327,10 @@ def test_sampling_preserves_first_scan_of_each_utc_slot(cfg, monkeypatch):
 
 def test_named_csv_preserves_undetect_missing_and_zero(tmp_path):
     source = tmp_path / "profile.csv"
-    source.write_text("u,eta,v,height,gap\n0,NaN,,200,TRUE\n")
+    source.write_text("u,eta,v,height,gap,dbz\n0,NaN,,200,TRUE,0\n0,0,,2600,FALSE,-Inf\n")
     assert list(read_table(source)) == [
-        dict(height=200, u=0, eta=None, v=None, gap=True, undetect_fields=["eta"])
+        dict(height=200, u=0, eta=None, v=None, gap=True, dbz=0, undetect_fields=["eta"]),
+        dict(height=2600, u=0, eta=0, v=None, gap=False, dbz=None, negative_infinity_fields=["dbz"]),
     ]
 
 

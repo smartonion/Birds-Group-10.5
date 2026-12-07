@@ -15,6 +15,7 @@ from urllib.error import HTTPError
 
 from .common import Artifacts, Settings, atomic, digest, now, relative, sync_dir
 from .contracts import GRID_IDS, load_grid, require, validate_bundle, validate_grid
+from .observatory import extend, extend_bundle
 
 
 def read_table(path):
@@ -27,6 +28,10 @@ def read_table(path):
                     row[key] = None
                     if value == "NaN":
                         undetect.append(key)
+                elif key in ("dbz", "DBZH") and value == "-Inf":
+                    # Zero linear reflectivity has no finite logarithmic representation in JSON.
+                    row[key] = None
+                    row.setdefault("negative_infinity_fields", []).append(key)
                 elif value in ("TRUE", "FALSE"):
                     row[key] = value == "TRUE"
                 elif key in ("result_id", "cell_id", "station", "scan_id", "utc"):
@@ -165,7 +170,7 @@ def normalize(manifest, grid, work, job=None, wind=None):
                 dict(r, synthetic=False, cell_id=f"{m['grid_id']}-{r['cell']}")
             )
     validate_bundle(bundle, False)
-    return bundle
+    return extend_bundle(bundle)
 
 
 def process(cfg, job, work):
@@ -271,7 +276,10 @@ def process(cfg, job, work):
         coverage=run["coverage"],
     )
     a = Artifacts(cfg.root)
+    extend("processing_job", op)
+    extend("wind_profile", bundle.get("wind_profile"))
     return dict(
+        observation=bundle["radar_scan"]["observation"],
         result_id=run["result_id"],
         scan_id=run["scan_id"],
         utc=run["utc"],
@@ -319,7 +327,7 @@ def radar_history(cfg, spec):
             configuration=config,
             inputs=summary["inputs"],
         )
-        products.append(dict(analysis_id=summary["analysis_id"], **artifacts.put("history", row)))
+        products.append(dict(analysis_id=summary["analysis_id"], **artifacts.put("history", extend("historical_summary", row))))
     return {"products": products}
 
 

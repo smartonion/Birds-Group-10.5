@@ -153,6 +153,9 @@ class Artifacts:
 
 
 def envelope(cfg, event_type, **fields):
+    if event_type == "processing_event":
+        from .observatory import job_fields
+        fields.update(job_fields(fields))
     return dict(
         schema_version="1.0",
         event_type=event_type,

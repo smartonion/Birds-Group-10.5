@@ -3,6 +3,10 @@
 !radar_stream/
 !radar_stream/*.py
 !radar_stream/diagnostics.R
+!radar_stream/lighting_analysis.R
+!radar_stream/requirements-lighting.txt
+!database/
+!database/radar_store.py
 !radar_processing/
 !radar_processing/radar/
 !radar_processing/radar/**

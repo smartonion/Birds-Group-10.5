@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import signal
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -139,6 +138,8 @@ def operation(cfg, job, state, **metrics):
     return envelope(
         cfg,
         "processing_event",
+        namespace=cfg.namespace,
+        queued_at=job.get("published_at"),
         **(base | metrics),
         state=state,
         attempt_id=attempt_id,
@@ -166,7 +167,7 @@ def sampled(cfg, start, end, minutes, night_only):
     return selected
 
 
-def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
+def discover(cfg, publisher, minutes, night_only, wind, *, once=False, submitted_slot=None, max_catchup=None):
     require(not cfg.synthetic and minutes > 0, "Discovery needs a real namespace and positive interval")
     pause = int(os.getenv("RADAR_DISCOVERY_POLL_S", "120"))
     overlap = int(os.getenv("RADAR_DISCOVERY_OVERLAP_MIN", "60"))
@@ -184,6 +185,8 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
             end = datetime.fromtimestamp(closed, timezone.utc) - timedelta(microseconds=1)
             row = state.execute("SELECT until_utc FROM checkpoints WHERE scope=?", (scope,)).fetchone()
             checkpoint = timestamp(row[0]) if row else end
+            if max_catchup:
+                checkpoint = max(checkpoint, end - max_catchup)
             start = checkpoint - timedelta(minutes=overlap)
             end = min(end, checkpoint + timedelta(days=1))
             try:
@@ -202,10 +205,11 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
                     ).fetchone():
                         continue
                     job = make_job(cfg, key, mode="live", wind=wind)
-                    submit(cfg, publisher, job)
-                    publisher.send(
-                        "events", job["job_id"], operation(cfg, job, "discovered", discovered_at=now())
-                    )
+                    if submitted_slot is None or not submitted_slot(slot):
+                        publisher.send(
+                            "events", job["job_id"], operation(cfg, job, "discovered", discovered_at=now(), source=key)
+                        )
+                        submit(cfg, publisher, job)
                     state.execute("INSERT INTO slots VALUES (?,?)", (scope, slot))
             with state:
                 state.execute("INSERT OR REPLACE INTO checkpoints VALUES (?,?)", (scope, end.isoformat()))
@@ -219,6 +223,8 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False):
 
 
 def scientific_call(cfg, job):
+    from .diagnostics import ProcessUsage
+
     cfg.root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cfg.root, prefix=".request-") as directory:
         request, reply = Path(directory) / "request.json", Path(directory) / "reply.json"
@@ -239,8 +245,17 @@ def scientific_call(cfg, job):
             else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
         )
         proc = subprocess.Popen(command, cwd=REPO, env=child_env, **opts)
+        usage = ProcessUsage(proc.pid)
+        deadline = time.monotonic() + cfg.timeout
         try:
-            status = proc.wait(timeout=cfg.timeout)
+            while True:
+                usage.sample()
+                try:
+                    status = proc.wait(timeout=max(0,min(1,deadline-time.monotonic())))
+                    break
+                except subprocess.TimeoutExpired:
+                    if time.monotonic() >= deadline:
+                        raise
         except (subprocess.TimeoutExpired, KeyboardInterrupt) as exc:
             if os.name == "nt":
                 subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=False)
@@ -253,20 +268,37 @@ def scientific_call(cfg, job):
                 "failure": f"Scientific job exceeded {cfg.timeout}s",
                 "stage": "timeout",
                 "retryable": True,
+                **usage.fields(),
             }
         if status != 0 or not reply.exists():
             return {
                 "failure": f"Scientific subprocess exited {status} without a response",
                 "stage": "runtime",
                 "retryable": True,
+                **usage.fields(),
             }
-        return json.loads(reply.read_bytes())
+        response = json.loads(reply.read_bytes())
+        if "job_id" in job:
+            response.update(usage.fields())
+        return response
+
+
+def check_worker_runtime(cfg):
+    try:
+        status = scientific_call(cfg, {"task": "check"})
+    except OSError as exc:
+        raise RuntimeError(f"Cannot start the scientific Python. Check RADAR_PYTHON: {exc}") from exc
+    if "failure" in status:
+        raise RuntimeError(
+            f"Radar worker setup failed: {status['failure']}. See 'Process real NOAA scans' in README.md."
+        )
 
 
 def work(cfg, publisher, job):
     check_job(cfg, job)
     key = job["job_id"]
-    identity = os.getenv("RADAR_WORKER_ID") or socket.gethostname() + "-" + str(os.getpid())
+    from .diagnostics import worker_id
+    identity = worker_id()
     start = now()
     clock = time.monotonic()
     execution = dict(worker_id=identity, started_at=start, execution_id=digest([key, identity, start]))
@@ -275,9 +307,14 @@ def work(cfg, publisher, job):
         "state=started worker=%s scan=%s job=%s attempt=%s", identity, job["scan_id"], key, job["attempt"]
     )
     result = scientific_call(cfg, dict(job, **execution))
+    processed_at = now()
+    resources = {key: result.pop(key) for key in ("peak_tree_rss_bytes","cpu_time_s","sampled_processes")
+                 if key in result}
     if "failure" in result:
         metrics = dict(
             **execution,
+            **resources,
+            processed_at=processed_at,
             finished_at=now(),
             elapsed_s=time.monotonic() - clock,
             processing_status="technical_failure",
@@ -309,8 +346,10 @@ def work(cfg, publisher, job):
         return
     metrics = result.pop("operation")
     metrics.pop("synthetic", None)
-    publisher.send("results", result["result_id"], envelope(cfg, "radar_result", **result))
-    metrics.update(execution, stage="result_delivered", finished_at=now(), elapsed_s=time.monotonic() - clock)
+    delivery = envelope(cfg, "radar_result", execution_id=execution["execution_id"], namespace=cfg.namespace, **result)
+    publisher.send("results", result["result_id"], delivery)
+    metrics.update(execution, **resources, stage="result_delivered", processed_at=processed_at,
+                   result_published_at=delivery["published_at"], finished_at=now(), elapsed_s=time.monotonic() - clock)
     publisher.send("events", key, operation(cfg, job, "completed", **metrics))
     logging.info(
         "state=completed worker=%s result=%s cached=%s seconds=%.2f",

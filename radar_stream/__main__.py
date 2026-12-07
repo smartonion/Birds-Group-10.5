@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from .bus import Publisher, consume, lag, topics
 from .common import REPO, Artifacts, Settings, envelope
 from .contracts import require, timestamp
-from .jobs import discover, make_job, sampled, scientific_call, submit, work
+from .jobs import check_worker_runtime, discover, make_job, sampled, scientific_call, submit, work
 from .replay import replay
 from .storage import Storage, backend
 
@@ -29,6 +29,8 @@ def parser():
     p = sub.add_parser("topics", help="Create or verify this namespace's topics")
     p.add_argument("--partitions", type=int, default=int(os.getenv("RADAR_JOB_PARTITIONS", "4")))
     sub.add_parser("lag", help="Committed offsets and watermarks per group and partition")
+    wind = sub.add_parser("wind", help="Publish a measured wind profile independently of its radar result")
+    wind.add_argument("path", type=Path)
     sub.add_parser("inspect", help="Local persistence counts and recent processing failures")
     p = sub.add_parser("replay", help="Replay normalized fixture results and processing attempts")
     p.add_argument("--start", type=date.fromisoformat, help="First UTC date (inclusive)")
@@ -97,7 +99,7 @@ def run(args):
         try:
             counts = dict(db.execute(
                 "SELECT kind,count(*) FROM receipts "
-                "WHERE kind IN ('grid','result','wind','operation','history') GROUP BY kind"
+                "WHERE kind IN ('grid','result','wind','operation','history','lighting') GROUP BY kind"
             ))
             failures = []
             latest_discovered = latest_processed = None
@@ -147,16 +149,32 @@ def run(args):
         require(not cfg.synthetic, "Radar history requires --dataset real")
     if cmd == "worker":
         require(not cfg.synthetic, "Run the worker with --dataset real")
-        try:
-            status = scientific_call(cfg, {"task": "check"})
-        except OSError as exc:
-            raise RuntimeError(f"Cannot start the scientific Python. Check RADAR_PYTHON: {exc}") from exc
-        if "failure" in status:
-            raise RuntimeError(
-                f"Radar worker setup failed: {status['failure']}. See 'Process real NOAA scans' in README.md."
-            )
+        check_worker_runtime(cfg)
     pub = Publisher(cfg)
+    if cmd == "wind":
+        from .contracts import validate_wind
+        profile = json.loads(args.path.read_bytes())
+        rid = profile["result_id"]
+        profile.setdefault("scan_id", rid.split("-")[0])
+        profile.setdefault("station", profile["scan_id"][:4])
+        # Native scientific exports have no synthetic flag. Fixtures must identify themselves.
+        profile.setdefault("synthetic", False)
+        validate_wind(profile,cfg.synthetic)
+        event = envelope(cfg,"wind_profile",result_id=rid,**artifacts.put("wind",profile))
+        pub.send("results",rid,event)
+        return {"result_id":rid,"wind_id":profile["wind_id"]}
     if cmd == "worker":
+        if os.getenv("RADAR_PERSISTENCE") == "database.radar_store:PostgresPersistence":
+            from .diagnostics import heartbeat
+            with heartbeat(cfg) as state:
+                def handle(job):
+                    state("processing", job)
+                    try:
+                        work(cfg, pub, job)
+                    finally:
+                        state("idle")
+                state("idle")
+                return consume(cfg, cfg.group(cmd), ["jobs"], handle, pub.send, args.limit)
         return consume(cfg, cfg.group(cmd), ["jobs"], lambda job: work(cfg, pub, job), pub.send, args.limit)
     if cmd == "storage":
         return consume(
