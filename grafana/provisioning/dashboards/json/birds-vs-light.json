@@ -217,7 +217,7 @@
       "gridPos": {
         "x": 0,
         "y": 14,
-        "w": 14,
+        "w": 24,
         "h": 9
       },
       "targets": [
@@ -301,112 +301,6 @@
         }
       },
       "id": 3
-    },
-    {
-      "type": "geomap",
-      "title": "Where bright lights meet heavy migration",
-      "datasource": {
-        "type": "postgres",
-        "uid": "birds-pg"
-      },
-      "gridPos": {
-        "x": 14,
-        "y": 14,
-        "w": 10,
-        "h": 9
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "postgres",
-            "uid": "birds-pg"
-          },
-          "refId": "A",
-          "rawQuery": true,
-          "editorMode": "code",
-          "format": "table",
-          "rawSql": "SELECT latitude, longitude, count(*) AS scans FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) AND high_radiance_high_activity GROUP BY 1, 2"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "scans"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "continuous-YlRd"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "view": {
-          "id": "coords",
-          "lat": 38.62,
-          "lon": -90.25,
-          "zoom": 9.5
-        },
-        "controls": {
-          "showZoom": true,
-          "mouseWheelZoom": true,
-          "showScale": true
-        },
-        "basemap": {
-          "type": "xyz",
-          "name": "Basemap",
-          "config": {
-            "url": "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-            "attribution": "Tiles © Esri"
-          }
-        },
-        "layers": [
-          {
-            "type": "markers",
-            "name": "Overlap scans",
-            "filterData": {
-              "id": "byRefId",
-              "options": "A"
-            },
-            "tooltip": true,
-            "location": {
-              "mode": "coords",
-              "latitude": "latitude",
-              "longitude": "longitude"
-            },
-            "config": {
-              "showLegend": true,
-              "style": {
-                "size": {
-                  "field": "scans",
-                  "min": 3,
-                  "max": 12,
-                  "fixed": 5
-                },
-                "color": {
-                  "field": "scans"
-                },
-                "fillOpacity": 0.8,
-                "symbol": {
-                  "mode": "fixed",
-                  "fixed": "img/icons/marker/circle.svg"
-                }
-              }
-            }
-          }
-        ],
-        "tooltip": {
-          "mode": "details"
-        }
-      },
-      "id": 4
     }
   ]
 }
