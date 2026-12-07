@@ -1,0 +1,306 @@
+{
+  "uid": "birds-vs-light",
+  "title": "Light Pollution vs Bird Activity",
+  "tags": [
+    "birds"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3y",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "hide": 0,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT CASE dataset WHEN 'real' THEN 'Live' ELSE 'Test' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "definition": "SELECT CASE dataset WHEN 'real' THEN 'Live' ELSE 'Test' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "refresh": 1
+      },
+      {
+        "name": "station",
+        "label": "Station",
+        "hide": 2,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "definition": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "refresh": 1
+      },
+      {
+        "name": "resolution",
+        "label": "Grid (km)",
+        "hide": 0,
+        "type": "custom",
+        "query": "3,6",
+        "current": {
+          "text": "3",
+          "value": "3"
+        },
+        "options": [
+          {
+            "text": "3",
+            "value": "3",
+            "selected": true
+          },
+          {
+            "text": "6",
+            "value": "6",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "birds"
+      ],
+      "asDropdown": true,
+      "title": "Dashboards",
+      "includeVars": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "barchart",
+      "title": "Average bird activity by light level",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT radiance_category AS \"Light level\", avg(bird_activity) AS \"Activity\" FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY radiance_category ORDER BY array_position(ARRAY['dark','intermediate','bright'], radiance_category)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "color": {
+            "mode": "continuous-YlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 1
+    },
+    {
+      "type": "xychart",
+      "title": "Radiance vs bird activity (per cell)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 16,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT avg(radiance) AS radiance, avg(bird_activity) AS bird_activity FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY cell_id"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "show": "points",
+            "pointSize": {
+              "fixed": 4
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radiance"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "nW/cm²/sr"
+              },
+              {
+                "id": "custom.scaleDistribution",
+                "value": {
+                  "type": "log",
+                  "log": 10
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bird_activity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "cm²/km²"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mapping": "auto",
+        "series": [
+          {}
+        ],
+        "legend": {
+          "showLegend": false
+        }
+      },
+      "description": "Each point is one grid cell averaged over the time range. Radiance axis is logarithmic.",
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Nightly activity by light level",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT night_date::timestamp AS time, radiance_category AS metric, avg(bird_activity) AS value FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6,
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dark"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "intermediate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bright"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 3
+    }
+  ]
+}

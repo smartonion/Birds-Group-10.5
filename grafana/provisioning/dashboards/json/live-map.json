@@ -1,0 +1,705 @@
+{
+  "uid": "birds-live-map",
+  "title": "Live Migration & Light Map",
+  "tags": [
+    "birds"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3y",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "hide": 0,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT CASE dataset WHEN 'real' THEN 'Live' ELSE 'Test' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "definition": "SELECT CASE dataset WHEN 'real' THEN 'Live' ELSE 'Test' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "refresh": 1
+      },
+      {
+        "name": "station",
+        "label": "Station",
+        "hide": 2,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "definition": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "refresh": 1
+      },
+      {
+        "name": "selection",
+        "label": "Scan",
+        "hide": 0,
+        "type": "custom",
+        "query": "latest,broad",
+        "current": {
+          "text": "latest",
+          "value": "latest"
+        },
+        "options": [
+          {
+            "text": "latest",
+            "value": "latest",
+            "selected": true
+          },
+          {
+            "text": "broad",
+            "value": "broad",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "resolution",
+        "label": "Grid (km)",
+        "hide": 0,
+        "type": "custom",
+        "query": "3,6",
+        "current": {
+          "text": "3",
+          "value": "3"
+        },
+        "options": [
+          {
+            "text": "3",
+            "value": "3",
+            "selected": true
+          },
+          {
+            "text": "6",
+            "value": "6",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "birds"
+      ],
+      "asDropdown": true,
+      "title": "Dashboards",
+      "includeVars": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Scan time",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 7,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT observation_time AS \"Scan\" FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsLocal"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Scan age",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT age_s FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 2
+    },
+    {
+      "type": "stat",
+      "title": "Bird activity",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT bird_activity FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "description": "Vertically integrated reflectivity over the region (radar, not a bird count).",
+      "id": 3
+    },
+    {
+      "type": "stat",
+      "title": "Movement",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 17,
+        "y": 0,
+        "w": 7,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT round(ground_speed_kmh)||' km/h '||travel_direction AS m FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 4
+    },
+    {
+      "type": "geomap",
+      "title": "Birds over city lights",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L0",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance < 1"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L1",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 1 AND radiance < 10"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L2",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 10"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "B",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT b.latitude, b.longitude, b.bird_activity, m.travel_direction_deg AS heading FROM map_bird_activity b LEFT JOIN map_regional_movement m USING (dataset, station, selection) WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND b.resolution_km=$resolution AND b.radar_valid AND b.bird_activity > 0 AND m.arrow_valid IS TRUE"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "C",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT b.latitude, b.longitude, b.bird_activity, m.travel_direction_deg AS heading FROM map_bird_activity b LEFT JOIN map_regional_movement m USING (dataset, station, selection) WHERE dataset='$dataset' AND station='$station' AND selection='$selection' AND b.resolution_km=$resolution AND b.radar_valid AND b.bird_activity > 0 AND m.arrow_valid IS NOT TRUE"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "D",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT DISTINCT ON (label) label, latitude, longitude, radiance_value FROM light_pollution ORDER BY label, is_synthetic, fetched_at DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radiance"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "nW/cm²/sr"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bird_activity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "cm²/km²"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": 38.68,
+          "lon": -90.55,
+          "zoom": 9
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showScale": true
+        },
+        "basemap": {
+          "type": "xyz",
+          "name": "Basemap",
+          "config": {
+            "url": "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+            "attribution": "Tiles © Esri"
+          }
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "City lights: Dark (under 1)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L0"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#9a9a9a"
+                },
+                "fillOpacity": 0.18,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Lit (1–10)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L1"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#8a5a1c"
+                },
+                "fillOpacity": 0.7,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Very bright (10+)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L2"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#ffd24d"
+                },
+                "fillOpacity": 0.7,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Birds (bigger = more, pointing where they head)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "field": "bird_activity",
+                  "min": 8,
+                  "max": 24,
+                  "fixed": 10
+                },
+                "color": {
+                  "fixed": "#33d6ff"
+                },
+                "fillOpacity": 1,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/arrow-up.svg"
+                },
+                "rotation": {
+                  "field": "heading",
+                  "fixed": 0,
+                  "min": -360,
+                  "max": 360,
+                  "mode": "mod"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Birds, direction unknown",
+            "filterData": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "field": "bird_activity",
+                  "min": 4,
+                  "max": 14,
+                  "fixed": 6
+                },
+                "color": {
+                  "fixed": "#33d6ff"
+                },
+                "fillOpacity": 0.8,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Light Pollution Map reading",
+            "filterData": {
+              "id": "byRefId",
+              "options": "D"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "fixed": 8
+                },
+                "color": {
+                  "fixed": "#ffffff"
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/star.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "description": "Squares show satellite night-light brightness in nW/cm²/sr: faint gray is dark, brown is lit, yellow is very bright. The gray squares also mark the edge of the covered area; beyond them there is no data. Blue arrows are birds in the air for this radar scan: bigger means more birds, and they point where the birds are heading (the radar gives one direction for the whole area). The star is a Light Pollution Map reading.",
+      "id": 5
+    },
+    {
+      "type": "barchart",
+      "title": "Activity by altitude (selected scan)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT round(altitude_m)::text AS \"Altitude (m)\", bird_activity_at_altitude AS \"Activity\" FROM bird_altitudes WHERE dataset='$dataset' AND station='$station' AND result_id IN (SELECT result_id FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection') ORDER BY altitude_m DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km³",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 6
+    },
+    {
+      "type": "barchart",
+      "title": "Activity through the night",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(observation_time AT TIME ZONE 'America/Chicago','HH24:MI') AS \"Local time\", bird_activity AS \"Activity\" FROM bird_activity WHERE dataset='$dataset' AND station='$station' AND night_date=(SELECT night_date FROM map_radar_scans WHERE dataset='$dataset' AND station='$station' AND selection='$selection') ORDER BY observation_time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 7
+    }
+  ]
+}
