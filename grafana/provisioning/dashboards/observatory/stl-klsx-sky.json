@@ -1,0 +1,1786 @@
+{
+  "uid": "stl-klsx-sky",
+  "title": "St. Louis Bird Observatory",
+  "tags": [
+    "KLSX observatory"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "description": "St. Louis Bird Observatory",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "refresh": "45s",
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "45s",
+      "1m",
+      "5m"
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Live Migration & Light Map",
+      "url": "/d/birds-live-map",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Light Pollution vs Bird Activity",
+      "url": "/d/birds-vs-light",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false
+    },
+    {
+      "type": "link",
+      "title": "Migration Trends",
+      "url": "/d/birds-trends",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false
+    },
+    {
+      "type": "dashboards",
+      "title": "Explore observatory",
+      "tags": [
+        "KLSX observatory"
+      ],
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "October migration",
+      "url": "/d/stl-klsx-sky?var-dataset=real&var-mode=Archive&var-night=2025-10-07&var-observation=KLSX20251008_012035_V06-b18ef127e1e5b2543dc1bbc8&var-resolution=6",
+      "icon": "external link",
+      "targetBlank": false,
+      "keepTime": false,
+      "includeVars": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "type": "custom",
+        "query": "Measured : real, Synthetic fixture : fixture",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Measured",
+          "value": "real"
+        },
+        "options": [
+          {
+            "text": "Measured",
+            "value": "real",
+            "selected": true
+          },
+          {
+            "text": "Synthetic fixture",
+            "value": "fixture",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "mode",
+        "label": "View",
+        "type": "custom",
+        "query": "Latest : Live, Broad coverage : Broad, Archive : Archive",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Latest",
+          "value": "Live"
+        },
+        "options": [
+          {
+            "text": "Latest",
+            "value": "Live",
+            "selected": true
+          },
+          {
+            "text": "Broad coverage",
+            "value": "Broad",
+            "selected": false
+          },
+          {
+            "text": "Archive",
+            "value": "Archive",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "night",
+        "label": "Migration night",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "definition": "SELECT __text,__value FROM (SELECT 'Latest night' AS __text,'latest' AS __value,0 AS ord UNION ALL SELECT DISTINCT night_date::text,night_date::text,1 FROM bird_activity b WHERE b.dataset=${dataset:sqlstring} AND b.station='KLSX') q ORDER BY ord,__text DESC",
+        "query": "SELECT __text,__value FROM (SELECT 'Latest night' AS __text,'latest' AS __value,0 AS ord UNION ALL SELECT DISTINCT night_date::text,night_date::text,1 FROM bird_activity b WHERE b.dataset=${dataset:sqlstring} AND b.station='KLSX') q ORDER BY ord,__text DESC",
+        "refresh": 1,
+        "sort": 0,
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Latest night",
+          "value": "latest"
+        },
+        "options": []
+      },
+      {
+        "name": "observation",
+        "label": "Scan · St. Louis time",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "definition": "SELECT __text,__value FROM (SELECT 'Latest scan' AS __text,'latest' AS __value,0 AS ord UNION ALL SELECT to_char(observation_time AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI:SS')||' · '||coalesce(measurement_quality,'unknown'),result_id,1 FROM bird_activity b WHERE b.dataset=${dataset:sqlstring} AND b.station='KLSX' AND (${night:sqlstring}='latest' OR night_date::text=${night:sqlstring})) q ORDER BY ord,__text DESC",
+        "query": "SELECT __text,__value FROM (SELECT 'Latest scan' AS __text,'latest' AS __value,0 AS ord UNION ALL SELECT to_char(observation_time AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI:SS')||' · '||coalesce(measurement_quality,'unknown'),result_id,1 FROM bird_activity b WHERE b.dataset=${dataset:sqlstring} AND b.station='KLSX' AND (${night:sqlstring}='latest' OR night_date::text=${night:sqlstring})) q ORDER BY ord,__text DESC",
+        "refresh": 1,
+        "sort": 0,
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Latest scan",
+          "value": "latest"
+        },
+        "options": []
+      },
+      {
+        "name": "resolution",
+        "label": "Grid",
+        "type": "custom",
+        "query": "6 km : 6, 3 km : 3",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "6 km",
+          "value": "6"
+        },
+        "options": [
+          {
+            "text": "6 km",
+            "value": "6",
+            "selected": true
+          },
+          {
+            "text": "3 km",
+            "value": "3",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "lighting",
+        "label": "Lighting",
+        "type": "custom",
+        "query": "Monthly reference : Monthly, Daily retrieval : Daily, Day-over-day : Change, Off",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Monthly reference",
+          "value": "Monthly"
+        },
+        "options": [
+          {
+            "text": "Monthly reference",
+            "value": "Monthly",
+            "selected": true
+          },
+          {
+            "text": "Daily retrieval",
+            "value": "Daily",
+            "selected": false
+          },
+          {
+            "text": "Day-over-day",
+            "value": "Change",
+            "selected": false
+          },
+          {
+            "text": "Off",
+            "value": "Off",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "overlay",
+        "label": "Radar layer",
+        "type": "custom",
+        "query": "Bird activity : Activity, Radar coverage : Coverage, High overlap : Overlap, Off",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Bird activity",
+          "value": "Activity"
+        },
+        "options": [
+          {
+            "text": "Bird activity",
+            "value": "Activity",
+            "selected": true
+          },
+          {
+            "text": "Radar coverage",
+            "value": "Coverage",
+            "selected": false
+          },
+          {
+            "text": "High overlap",
+            "value": "Overlap",
+            "selected": false
+          },
+          {
+            "text": "Off",
+            "value": "Off",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "movement",
+        "label": "Movement",
+        "type": "custom",
+        "query": "Regional arrow : On, Off",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Regional arrow",
+          "value": "On"
+        },
+        "options": [
+          {
+            "text": "Regional arrow",
+            "value": "On",
+            "selected": true
+          },
+          {
+            "text": "Off",
+            "value": "Off",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "volkovlabs-echarts-panel",
+      "title": "",
+      "description": "The displayed scan controls the map, direction, profile and comparisons. Latest and broad modes are distinct. The reference period is printed explicitly. All displayed times are local.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT ${dataset:sqlstring} AS dataset,${mode:sqlstring} AS mode,${lighting:sqlstring} AS layer,s.result_id,s.night_date::text AS night,${resolution:sqlstring} AS grid,s.observation_time AS displayed,s.measurement_quality AS quality,s.travel_direction AS direction,\n(SELECT max(observation_time) FROM bird_activity b WHERE b.dataset=${dataset:sqlstring} AND b.station='KLSX') AS newest,p.product,p.period::text,\nextract(epoch FROM now()-s.observation_time)/3600 AS age FROM (VALUES (1)) a(n) LEFT JOIN s ON true LEFT JOIN observatory_product(${dataset:sqlstring},${lighting:sqlstring},(SELECT night_date FROM s),${mode:sqlstring}='Archive') p ON true",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nconst r=rows[0], width=context.panel.chart.getWidth(), small=width<800;\nconst stamp=t=>t==null?'unavailable':new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});\nconst left=(x,y,text,color,size=12,bold=false)=>({type:'text',left:x,top:y,style:{text,fill:color,font:(bold?'600 ':'')+size+'px Inter, sans-serif'}});\nconst label=(r.dataset==='fixture'?'SYNTHETIC':'MEASURED')+'  /  KLSX   ·   '+({Live:'LATEST SCAN',Broad:'BROAD COVERAGE',Archive:'ARCHIVE'}[r.mode]||r.mode);\nconst period=r.layer==='Off'?'Lighting disabled':r.product?r.product+'  ·  '+r.period:'No matching lighting product';\nconst age=r.age==null?'Unknown age':r.age<1?fmt(r.age*60,0)+' min ago':r.age<48?fmt(r.age,1)+' h ago':fmt(r.age/24,0)+' days ago';\nconst drill={...left('77%',51,'Inspect this scan  →',cyan,12,true),cursor:'pointer',onclick:()=>window.location.assign('/d/stl-klsx-inspect?'+new URLSearchParams({'var-dataset':r.dataset,'var-mode':'Archive','var-night':r.night,'var-observation':r.result_id,'var-resolution':String(r.grid),'var-lighting':r.layer,from:String(context.panel.data.timeRange.from.valueOf()),to:String(context.panel.data.timeRange.to.valueOf())}))};\nreturn {...base,graphic:[left(9,5,label,r.dataset==='fixture'?purple:cyan,11,true),left(9,24,stamp(r.displayed),ink,small?16:19,true),left(9,51,age+'   /   '+(r.quality||'unknown')+' radar footprint',mute,12),left(small?'54%':'46%',5,'SATELLITE REFERENCE',amber,10,true),left(small?'54%':'46%',25,period,ink,small?12:15),left(small?'54%':'46%',51,'Radiance in nW/cm²/sr',mute,12),...(!small?[left('77%',5,'NEWEST RADAR  /  ST. LOUIS',mute,10,true),left('77%',25,stamp(r.newest),ink,13),...(r.result_id?[drill]:[])]:[])]};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "type": "stat",
+      "title": "Scan time",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT observation_time AS \"Scan\" FROM s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsLocal",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 18
+    },
+    {
+      "type": "stat",
+      "title": "Scan age",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 3,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT extract(epoch FROM now()-observation_time) AS age_s FROM s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 19
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Bird activity",
+      "description": "Vertically integrated biological reflectivity.",
+      "gridPos": {
+        "x": 8,
+        "y": 3,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT bird_activity FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "suffix: cm²/km²",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Regional ground track",
+      "description": "",
+      "gridPos": {
+        "x": 13,
+        "y": 3,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT coalesce(travel_direction||'  '||round(travel_direction_deg::numeric)::text||'°','Unresolved') AS track FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#68A8FF"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Ground speed",
+      "description": "",
+      "gridPos": {
+        "x": 19,
+        "y": 3,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT ground_speed_kmh FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#68A8FF"
+          },
+          "unit": "velocitykmh",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 2,
+      "type": "geomap",
+      "title": "St. Louis · radar and nighttime light",
+      "description": "Amber squares are radiance; teal circles are radar reflectivity. Fixed color bands preserve differences between nights. The white arrow starts at KLSX, points along the regional ground track and grows with speed. Its length is symbolic. Gray coverage cells distinguish rejected from accepted radar cells. Open the cell table for drill-down.",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 16,
+        "h": 18
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))), p AS MATERIALIZED (SELECT * FROM observatory_product(${dataset:sqlstring},${lighting:sqlstring},(SELECT night_date FROM s),${mode:sqlstring}='Archive')) SELECT l.cell_id,l.latitude,l.longitude,l.radiance,l.period::text AS lighting_period,l.product,l.collection,l.lighting_coverage_pct,l.radiance_category, (SELECT result_id FROM s) AS result_id,(SELECT night_date::text FROM s) AS night_date FROM lighting_map l JOIN p ON (l.dataset,l.station,l.period_kind,l.period,l.product,l.collection)=(p.dataset,p.station,p.period_kind,p.period,p.product,p.collection) WHERE l.resolution_km=${resolution:sqlstring}::int AND l.lighting_valid AND ${lighting:sqlstring} IN ('Monthly','Daily')",
+          "rawQuery": true,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))), p AS MATERIALIZED (SELECT * FROM observatory_product(${dataset:sqlstring},'Daily',(SELECT night_date FROM s),true)) SELECT l.cell_id,l.latitude,l.longitude,l.radiance,l.period::text AS lighting_period,l.product,l.collection,l.lighting_coverage_pct,l.radiance_category,l.reference_date::text,l.radiance_change,(SELECT result_id FROM s) AS result_id,(SELECT night_date::text FROM s) AS night_date FROM daily_radiance_change l JOIN p ON (l.dataset,l.station,l.period_kind,l.period,l.product,l.collection)=(p.dataset,p.station,p.period_kind,p.period,p.product,p.collection) WHERE l.resolution_km=${resolution:sqlstring}::int AND l.radiance_change IS NOT NULL AND ${lighting:sqlstring}='Change'",
+          "rawQuery": true,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT b.latitude,b.longitude,b.cell_id,b.result_id,b.night_date::text,b.radar_valid,CASE WHEN b.radar_valid THEN 1 ELSE 0 END AS accepted,b.measurement_support FROM bird_map b JOIN s ON b.dataset=s.dataset AND b.station=s.station AND b.result_id=s.result_id WHERE b.resolution_km=${resolution:sqlstring}::int AND ${overlay:sqlstring}='Coverage'",
+          "rawQuery": true,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))), p AS MATERIALIZED (SELECT * FROM observatory_product(${dataset:sqlstring},${lighting:sqlstring},(SELECT night_date FROM s),${mode:sqlstring}='Archive')) SELECT b.cell_id,b.latitude,b.longitude,b.bird_activity,b.measurement_support,b.observation_time,b.result_id,b.night_date::text,b.resolution_km,l.radiance,l.lighting_coverage_pct,p.product,p.period::text AS lighting_period FROM bird_map b JOIN s ON b.dataset=s.dataset AND b.station=s.station AND b.result_id=s.result_id LEFT JOIN p ON true LEFT JOIN lighting_map l ON (l.dataset,l.station,l.period_kind,l.period,l.product,l.collection)=(p.dataset,p.station,p.period_kind,p.period,p.product,p.collection) AND (l.cell_id,l.grid_id)=(b.cell_id,b.grid_id) AND l.lighting_valid WHERE b.radar_valid AND b.bird_activity IS NOT NULL AND b.resolution_km=${resolution:sqlstring}::int AND ${overlay:sqlstring}='Activity'",
+          "rawQuery": true,
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))), p AS MATERIALIZED (SELECT * FROM observatory_product(${dataset:sqlstring},${lighting:sqlstring},(SELECT night_date FROM s),${mode:sqlstring}='Archive')) SELECT b.result_id,b.night_date::text,b.latitude,b.longitude,b.cell_id,b.bird_activity,l.radiance,p.product FROM bird_map b JOIN s ON b.dataset=s.dataset AND b.station=s.station AND b.result_id=s.result_id JOIN p ON p.period=CASE WHEN p.period_kind='daily' THEN s.night_date+1 ELSE date_trunc('month',s.night_date)::date END JOIN lighting_map l ON (l.dataset,l.station,l.period_kind,l.period,l.product,l.collection)=(p.dataset,p.station,p.period_kind,p.period,p.product,p.collection) AND b.cell_id=l.cell_id WHERE l.radiance_category='bright' AND b.radar_valid AND b.bird_activity>=10000 AND b.resolution_km=${resolution:sqlstring}::int AND ${overlay:sqlstring}='Overlap' AND ${lighting:sqlstring} IN ('Daily','Monthly')",
+          "rawQuery": true,
+          "format": "table"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH bearing AS (WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT 38.698611::float8 AS latitude,-90.682778::float8 AS longitude,ground_speed_kmh,travel_direction_deg,travel_direction,average_altitude_m,observation_time,measurement_quality FROM s WHERE travel_direction_deg IS NOT NULL AND ground_speed_kmh IS NOT NULL AND ${movement:sqlstring}='On'), symbol AS (\n SELECT *,radians(travel_direction_deg) AS angle,12+least(ground_speed_kmh,110)*0.22 AS length_km FROM bearing)\nSELECT latitude+(length_km/111.2)*(forward*cos(angle)-sideways*sin(angle)) AS latitude,\n longitude+(length_km/(111.2*cos(radians(latitude))))*(forward*sin(angle)+sideways*cos(angle)) AS longitude,\n ground_speed_kmh,travel_direction_deg,travel_direction,average_altitude_m,observation_time,measurement_quality\n FROM symbol CROSS JOIN (VALUES (1,0.0,0.0),(2,1.0,0.0),(3,0.7,-0.14),(4,1.0,0.0),(5,0.7,0.14)) vertex(seq,forward,sideways)\n ORDER BY seq",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radiance"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#473B32"
+                    },
+                    {
+                      "value": 0.25,
+                      "color": "#5D4934"
+                    },
+                    {
+                      "value": 1,
+                      "color": "#816034"
+                    },
+                    {
+                      "value": 5,
+                      "color": "#AF7939"
+                    },
+                    {
+                      "value": 10,
+                      "color": "#DB9641"
+                    },
+                    {
+                      "value": 25,
+                      "color": "#FCC45E"
+                    },
+                    {
+                      "value": 60,
+                      "color": "#FFE5A0"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radiance_change"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#4774B7"
+                    },
+                    {
+                      "value": -5,
+                      "color": "#719EC8"
+                    },
+                    {
+                      "value": -1,
+                      "color": "#A5B8C4"
+                    },
+                    {
+                      "value": -0.1,
+                      "color": "#606D77"
+                    },
+                    {
+                      "value": 0.1,
+                      "color": "#C99673"
+                    },
+                    {
+                      "value": 1,
+                      "color": "#EB954F"
+                    },
+                    {
+                      "value": 5,
+                      "color": "#F16B51"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bird_activity"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#274958"
+                    },
+                    {
+                      "value": 1,
+                      "color": "#3C6B77"
+                    },
+                    {
+                      "value": 100,
+                      "color": "#337F93"
+                    },
+                    {
+                      "value": 1000,
+                      "color": "#23A6B6"
+                    },
+                    {
+                      "value": 5000,
+                      "color": "#38DFD5"
+                    },
+                    {
+                      "value": 10000,
+                      "color": "#A0FFF1"
+                    },
+                    {
+                      "value": 30000,
+                      "color": "#EDFFFF"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accepted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "#505864"
+                    },
+                    {
+                      "value": 1,
+                      "color": "#9AAEBA"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ground_speed_kmh"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "velocitykmh"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cell_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Inspect this cell",
+                    "url": "/d/stl-klsx-inspect?var-mode=Archive&var-dataset=${dataset:percentencode}&var-resolution=${resolution:percentencode}&var-night=${__data.fields.night_date}&var-observation=${__data.fields.result_id}&var-cell=${__data.fields.cell_id}&from=${__from}&to=${__to}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": 38.7,
+          "lon": -90.64,
+          "zoom": 8.35,
+          "shared": false,
+          "allLayers": true
+        },
+        "basemap": {
+          "type": "xyz",
+          "name": "Esri Base",
+          "config": {
+            "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+            "attribution": "Tiles © Esri, HERE, Garmin, OpenStreetMap contributors and the GIS user community"
+          }
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": false,
+          "showAttribution": true,
+          "showScale": true,
+          "showMeasure": false,
+          "showDebug": false
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Nighttime radiance",
+            "filterData": {
+              "id": "byRefId",
+              "options": "A"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "#39DBDB",
+                  "field": "radiance"
+                },
+                "opacity": 0.72,
+                "size": {
+                  "fixed": 9,
+                  "min": 9,
+                  "max": 10
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "rotation": {
+                  "fixed": 0,
+                  "mode": "mod"
+                }
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "markers",
+            "name": "Direct daily change",
+            "filterData": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "#39DBDB",
+                  "field": "radiance_change"
+                },
+                "opacity": 0.86,
+                "size": {
+                  "fixed": 9,
+                  "min": 9,
+                  "max": 10
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "rotation": {
+                  "fixed": 0,
+                  "mode": "mod"
+                }
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "markers",
+            "name": "Measurement footprint",
+            "filterData": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "#39DBDB",
+                  "field": "accepted"
+                },
+                "opacity": 0.62,
+                "size": {
+                  "fixed": 7,
+                  "min": 7,
+                  "max": 8
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "rotation": {
+                  "fixed": 0,
+                  "mode": "mod"
+                }
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "markers",
+            "name": "Biological reflectivity",
+            "filterData": {
+              "id": "byRefId",
+              "options": "D"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "#39DBDB",
+                  "field": "bird_activity"
+                },
+                "opacity": 0.86,
+                "size": {
+                  "fixed": 5,
+                  "min": 5,
+                  "max": 6
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "rotation": {
+                  "fixed": 0,
+                  "mode": "mod"
+                }
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "markers",
+            "name": "Bright + high activity",
+            "filterData": {
+              "id": "byRefId",
+              "options": "E"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "color": {
+                  "fixed": "#C497FF"
+                },
+                "opacity": 0.9,
+                "size": {
+                  "fixed": 6,
+                  "min": 6,
+                  "max": 7
+                },
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "rotation": {
+                  "fixed": 0,
+                  "mode": "mod"
+                }
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "xyz",
+            "name": "Esri Reference",
+            "config": {
+              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+              "attribution": "Tiles © Esri, HERE, Garmin, OpenStreetMap contributors and the GIS user community"
+            }
+          },
+          {
+            "type": "route",
+            "name": "Track outline",
+            "filterData": {
+              "id": "byRefId",
+              "options": "F"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "arrow": 0,
+              "style": {
+                "color": {
+                  "fixed": "#16232D"
+                },
+                "size": {
+                  "fixed": 7
+                },
+                "opacity": 1,
+                "lineWidth": 7
+              }
+            },
+            "tooltip": true
+          },
+          {
+            "type": "route",
+            "name": "Regional ground track",
+            "filterData": {
+              "id": "byRefId",
+              "options": "F"
+            },
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "arrow": 0,
+              "style": {
+                "color": {
+                  "fixed": "#F6FFFF"
+                },
+                "size": {
+                  "fixed": 3
+                },
+                "opacity": 1,
+                "lineWidth": 3
+              }
+            },
+            "tooltip": true
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "type": "barchart",
+      "title": "Activity by altitude (selected scan)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000)))\nSELECT round(a.altitude_m)::text || ' m' AS \"Altitude (m)\", a.bird_activity_at_altitude AS \"Activity\"\nFROM bird_altitudes a JOIN s USING (dataset, station, result_id)\nORDER BY a.altitude_m DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "cm²/km³"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 16
+    },
+    {
+      "type": "barchart",
+      "title": "Activity through the night",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000)))\nSELECT to_char(b.observation_time AT TIME ZONE 'America/Chicago','HH24:MI') AS \"Local time\", b.bird_activity AS \"Activity\"\nFROM bird_activity b JOIN s USING (dataset, station, night_date)\nORDER BY b.observation_time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 17
+    },
+    {
+      "id": 15,
+      "type": "volkovlabs-echarts-panel",
+      "title": "",
+      "description": "Lower thresholds are shown on each fixed color ramp. White regional movement is hidden when direction is unresolved or switched off.",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 16,
+        "h": 3
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT ${lighting:sqlstring} AS light,${overlay:sqlstring} AS radar",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nconst r=rows[0],w=context.panel.chart.getWidth(),small=w<920;const shapes=[];\nfunction key(x,y,title,values){shapes.push({type:'text',left:x,top:y,style:{text:title,fill:ink,font:'bold 11px sans-serif'}});let n=x;for(const [t,c] of values){shapes.push({type:'rect',left:n,top:y+19,shape:{width:10,height:7},style:{fill:c}},{type:'text',left:n+14,top:y+16,style:{text:t,fill:mute,font:'10px sans-serif'}});n+=small?44:51;}}\nif(r.radar==='Activity')key(7,2,'Bird activity  ·  cm²/km²',[['0','#274958'],['100','#337F93'],['1k','#23A6B6'],['5k','#38DFD5'],['10k','#A0FFF1']]);\nif(r.radar==='Coverage')key(7,2,'Radar footprint',[['Rejected','#505864'],['Accepted','#9AAEBA']]);\nif(r.radar==='Overlap')key(7,2,'Geographic overlap',[['Bright + high VIR',purple]]);\nif(r.light==='Daily'||r.light==='Monthly')key(w*.40,2,'Nighttime radiance  ·  nW/cm²/sr',[['0','#473B32'],['1','#816034'],['5','#AF7939'],['10','#DB9641'],['25','#FCC45E']]);\nif(r.light==='Change')key(w*.40,2,'Direct radiance change  ·  nW/cm²/sr',[['−5','#4774B7'],['−1','#719EC8'],['0','#606D77'],['+1','#EB954F'],['+5','#F16B51']]);\nif(!small)shapes.push({type:'text',left:'76%',top:2,style:{text:'Regional movement',fill:ink,font:'bold 11px sans-serif'}},{type:'text',left:'76%',top:19,style:{text:'White arrow  ·  toward travel',fill:mute,font:'11px sans-serif'}});\nreturn {...base,graphic:shapes};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 6,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Observing conditions",
+      "description": "Coverage is the processor-retained fraction. A poor footprint can be a successful processing result.",
+      "gridPos": {
+        "x": 16,
+        "y": 25,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT s.radar_coverage_pct AS coverage,s.measurement_quality AS quality,r.weather_fraction AS weather,r.cells_retained,r.cells_eligible,EXISTS(SELECT FROM bird_movement m WHERE m.dataset=s.dataset AND m.result_id=s.result_id AND m.wind_available) AS has_wind,r.spatial_doppler FROM s JOIN radar_results r USING(dataset,result_id)",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nconst r=rows[0], h=context.panel.chart.getHeight(), gap=Math.min(28,(h-8)/4);\nconst entries=[['Mapped footprint',r.coverage==null?'—':fmt(r.coverage)+'%  ·  '+r.quality,cyan],['Weather / fringe',r.weather==null?'Unavailable':fmt(r.weather*100)+'%',amber],['Wind profile',r.has_wind?'Available':'Awaiting wind',r.has_wind?green:mute],['Spatial Doppler',(r.spatial_doppler||'Unavailable').replaceAll('_',' '),blue]];\nreturn {...base,graphic:entries.flatMap(([a,b,c],i)=>[{type:'text',left:6,top:5+gap*i,style:{text:a,fill:mute,font:'12px sans-serif'}},{type:'text',right:6,top:5+gap*i,style:{text:b,fill:c,font:'bold 12px sans-serif'}}])};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 7,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Bird activity through the night",
+      "description": "Points are actual observations. Times are local to St. Louis. Gaps are unsampled.",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT b.observation_time AS time,b.bird_activity AS \"Reflectivity\" FROM bird_activity b JOIN s USING(dataset, station, night_date)  ORDER BY time",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\nconst cols=[\"Reflectivity\"]; if(!rows.some(r=>cols.some(c=>r[c]!=null)))return empty();\nreturn {...base,xAxis:{...axis,type:'time',axisLabel:{...axis.axisLabel,formatter:t=>false?day(t):clock(t)}},yAxis:{...axis,type:'value',name:\"cm\\u00b2/km\\u00b2\",nameTextStyle:{color:mute},scale:true},legend:{...base.legend,data:cols},tooltip:{trigger:'axis',confine:true},series:cols.map((c,i)=>({name:c,type:'scatter',symbolSize:7,itemStyle:{color:base.color[i]},data:rows.filter(r=>r[c]!=null).map(r=>[r.time,r[c]])}))};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 8,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Mean altitude through the night",
+      "description": "Points are actual observations. Times are local to St. Louis. Gaps are unsampled.",
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT b.observation_time AS time,b.average_altitude_m AS \"Mean altitude\" FROM bird_activity b JOIN s USING(dataset, station, night_date)  ORDER BY time",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\nconst cols=[\"Mean altitude\"]; if(!rows.some(r=>cols.some(c=>r[c]!=null)))return empty();\nreturn {...base,xAxis:{...axis,type:'time',axisLabel:{...axis.axisLabel,formatter:t=>false?day(t):clock(t)}},yAxis:{...axis,type:'value',name:\"m ASL\",nameTextStyle:{color:mute},scale:true},legend:{...base.legend,data:cols},tooltip:{trigger:'axis',confine:true},series:cols.map((c,i)=>({name:c,type:'scatter',symbolSize:7,itemStyle:{color:base.color[i]},data:rows.filter(r=>r[c]!=null).map(r=>[r.time,r[c]])}))};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 9,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Reflectivity through the night · altitude × scan",
+      "description": "Scan times use a continuous local time axis. Each colored glyph denotes one measured altitude bin. Its display width is capped at five minutes. Gaps are unsampled; the dotted line marks the selected scan. Fixed color bands use cm²/km³.",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 15,
+        "h": 9
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT b.observation_time AS time,b.altitude_m,b.bird_activity_at_altitude AS eta,s.observation_time AS selected\nFROM bird_altitudes b JOIN s USING(dataset,station,night_date) ORDER BY time,b.altitude_m",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nconst ts=[...new Set(rows.map(r=>r.time))].sort((a,b)=>a-b);\nconst slot=Math.min(300000,...ts.slice(1).map((t,i)=>(t-ts[i])*.85));\nconst z=rows.filter(r=>r.eta!=null).map(r=>[r.time,r.altitude_m,r.eta]);\nif(!z.length)return empty('No measured altitude bins');\nreturn {...base,grid:{left:58,right:22,top:22,bottom:55},tooltip:{trigger:'item',confine:true,formatter:p=>clock(p.value[0])+' · '+p.value[1]+' m ASL<br/>'+fmt(p.value[2])+' cm²/km³'},xAxis:{...axis,type:'time',min:ts[0]-300000,max:ts.at(-1)+300000,axisLabel:{...axis.axisLabel,formatter:clock}},yAxis:{...axis,type:'value',min:0,max:4000,name:'m ASL'},visualMap:{type:'piecewise',dimension:2,seriesIndex:0,orient:'horizontal',left:'center',bottom:0,textStyle:{color:mute,fontSize:9},itemWidth:10,itemHeight:7,pieces:[{max:0,color:'#32414A',label:'0'},{gt:0,lte:10,color:'#24626C',label:'≤10'},{gt:10,lte:100,color:'#218799',label:'≤100'},{gt:100,lte:1000,color:'#36C5C1',label:'≤1k'},{gt:1000,color:'#ABFFF0',label:'>1k'}]},series:[{type:'custom',data:z,encode:{x:0,y:1},renderItem:(p,api)=>{const t=api.value(0),a=api.value(1),lo=api.coord([t-slot/2,a+100]),hi=api.coord([t+slot/2,a-100]);return{type:'rect',shape:{x:lo[0],y:lo[1],width:Math.max(2,hi[0]-lo[0]),height:Math.max(1,hi[1]-lo[1])},style:{fill:api.visual('color')}}}},{type:'line',data:[],markLine:{symbol:'none',label:{show:true,formatter:'selected',color:ink,position:'insideEndTop'},lineStyle:{color:mute,type:'dotted'},data:[{xAxis:rows[0].selected}]}}]};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 10,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Vertical activity profile",
+      "description": "200 m regional layers, metres above mean sea level. The pale bar marks maximum measured layer reflectivity. The dashed line marks the nearest bin to mean altitude.",
+      "gridPos": {
+        "x": 15,
+        "y": 37,
+        "w": 9,
+        "h": 9
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT b.altitude_m,b.bird_activity_at_altitude AS eta,s.average_altitude_m AS altitude FROM bird_altitudes b JOIN s ON b.dataset=s.dataset AND b.station=s.station AND b.result_id=s.result_id ORDER BY b.altitude_m",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nif(!rows.some(r=>r.eta!=null))return empty('No measured altitude profile');\nconst levels=rows.map(r=>r.altitude_m); const hi=Math.max(...rows.map(r=>r.eta??-Infinity));\nreturn {...base,grid:{...base.grid,left:62,right:22,bottom:42},tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},xAxis:{...axis,type:'value',name:'cm²/km³',nameLocation:'center',nameGap:24},yAxis:{...axis,type:'category',data:levels,axisLabel:{...axis.axisLabel,formatter:v=>v+' m'}},series:[{name:'Layer reflectivity',type:'bar',barMaxWidth:12,data:rows.map(r=>({value:r.eta,itemStyle:{color:r.eta===hi?'#AAF8E8':cyan}})),markLine:rows[0].altitude==null?undefined:{symbol:'none',label:{formatter:'mean ASL',position:'insideEndTop'},data:[{yAxis:String(levels.reduce((a,b)=>Math.abs(a-rows[0].altitude)<Math.abs(b-rows[0].altitude)?a:b))}],lineStyle:{color:amber,type:'dashed'}}}]};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Research summary · matched month, observed footprint",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 46,
+        "w": 13,
+        "h": 6
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))) SELECT radiance_category AS \"Lighting\",round(relative_bird_activity::numeric,2) AS \"Concentration ×\",observed_cells AS \"Paired cells\",round(paired_coverage_pct::numeric,1) AS \"Coverage %\" FROM lighting_comparison c JOIN s USING(dataset,station,result_id) WHERE c.resolution_km=${resolution:sqlstring}::int AND c.period_kind='monthly' AND c.footprint='observed' AND c.source='scan' ORDER BY eligible_area_km2 DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Stream and data availability",
+      "description": "Observation times are local to St. Louis. Pending jobs require a fresh measured worker-group lag sample.",
+      "gridPos": {
+        "x": 13,
+        "y": 46,
+        "w": 11,
+        "h": 6
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT * FROM (VALUES\n ('Newest discovered scan', (SELECT to_char(max(observation_time) AT TIME ZONE 'America/Chicago','Mon DD HH24:MI') FROM system_status WHERE dataset=${dataset:sqlstring} AND job_status='discovered')),\n ('Newest stored scan',(SELECT to_char(max(observation_time) AT TIME ZONE 'America/Chicago','Mon DD HH24:MI') FROM bird_activity WHERE dataset=${dataset:sqlstring})),\n ('Pending radar jobs',(SELECT CASE WHEN count(consumer_lag)=count(*) THEN sum(consumer_lag)::text END FROM stream_lag WHERE dataset=${dataset:sqlstring} AND topic LIKE '%.radar.jobs' AND consumer_group LIKE '%.worker' AND checked_at>now()-interval '90 seconds')),\n ('Online workers',(SELECT count(*)::text FROM worker_status WHERE dataset=${dataset:sqlstring} AND online)),\n ('Failed attempts · 24 h',(SELECT count(*)::text FROM system_status WHERE dataset=${dataset:sqlstring} AND job_status='failed_attempt' AND published_at>now()-interval '24 hours')),\n ('Latest direct radiance',(SELECT max(period)::text FROM radar_lighting_products WHERE dataset=${dataset:sqlstring} AND period_kind='daily'))) f(\"Measurement\",\"Latest reading\")",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Geographic cells and scan identity",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 1
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Measured cells · open a cell to inspect",
+      "description": "Up to 120 measured cells, ordered by reflectivity. The inspector can query any canonical cell.",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (SELECT * FROM observatory_scan(${dataset:sqlstring},${mode:sqlstring},${night:sqlstring},${observation:sqlstring},to_timestamp(($__to)::double precision/1000))), p AS MATERIALIZED (SELECT * FROM observatory_product(${dataset:sqlstring},${lighting:sqlstring},(SELECT night_date FROM s),${mode:sqlstring}='Archive')) SELECT b.cell_id,b.latitude,b.longitude,b.bird_activity,b.measurement_support,b.observation_time,b.result_id,b.night_date::text,b.resolution_km,l.radiance,l.lighting_coverage_pct,p.product,p.period::text AS lighting_period FROM bird_map b JOIN s ON b.dataset=s.dataset AND b.station=s.station AND b.result_id=s.result_id LEFT JOIN p ON true LEFT JOIN lighting_map l ON (l.dataset,l.station,l.period_kind,l.period,l.product,l.collection)=(p.dataset,p.station,p.period_kind,p.period,p.product,p.collection) AND (l.cell_id,l.grid_id)=(b.cell_id,b.grid_id) AND l.lighting_valid WHERE b.radar_valid AND b.bird_activity IS NOT NULL AND b.resolution_km=${resolution:sqlstring}::int ORDER BY bird_activity DESC LIMIT 120",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cell_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Inspect this cell",
+                    "url": "/d/stl-klsx-inspect?var-mode=Archive&var-dataset=${dataset:percentencode}&var-resolution=${resolution:percentencode}&var-night=${__data.fields.night_date}&var-observation=${__data.fields.result_id}&var-cell=${__data.fields.cell_id}&from=${__from}&to=${__to}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    }
+  ]
+}

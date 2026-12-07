@@ -74,14 +74,17 @@ def test_worker_checks_runtime_before_kafka(cfg, monkeypatch, ready):
 
 
 def test_live_worker_drains_backlog_and_leaves_next_job_on_low_disk(cfg, monkeypatch):
-    from radar_stream import live
+    from radar_stream import diagnostics, live
 
     publisher = Mock()
     work = Mock()
     storage = Mock()
     # Startup, three consecutive jobs, then a drop below the reserve.
-    free = iter([live.WORKER_RESERVE] * 4 + [live.WORKER_RESERVE - 1] * 3 + [live.WORKER_RESERVE] * 2)
+    reserve = diagnostics.WORKER_RESERVE
+    free = iter([reserve] * 4 + [reserve - 1] * 3 + [reserve] * 2)
     monkeypatch.setattr(live.shutil, "disk_usage", lambda path: Mock(free=next(free)))
+    monkeypatch.setattr(diagnostics, "windows_commit_available", lambda: None)
+    monkeypatch.setattr(diagnostics, "linux_memory_available", lambda: None)
     monkeypatch.setattr(live, "check_worker_runtime", Mock())
     monkeypatch.setattr(live, "work", work)
     monkeypatch.setattr(live, "drain", storage)
@@ -101,6 +104,63 @@ def test_live_worker_drains_backlog_and_leaves_next_job_on_low_disk(cfg, monkeyp
     assert committed == [0, 1, 2, 3]
     assert work.call_args_list == [call(cfg, publisher, job) for job in committed]
     assert storage.call_args_list == [call(cfg)] * 4
+
+
+def test_low_windows_commit_pauses_inference(monkeypatch):
+    from radar_stream import diagnostics
+
+    monkeypatch.setattr(diagnostics, "linux_memory_available", lambda: None)
+    free = diagnostics.WORKER_RESERVE
+    monkeypatch.setattr(diagnostics, "windows_commit_available", lambda: 2 * 1024**3)
+    assert "Windows commit" in diagnostics.pause_reason(free)
+    monkeypatch.setattr(diagnostics, "windows_commit_available", lambda: 3 * 1024**3)
+    assert diagnostics.pause_reason(free) is None
+
+
+def test_async_lighting_waits_for_all_cells(cfg, monkeypatch):
+    from radar_stream import live
+
+    monkeypatch.setenv("RADAR_STORAGE_MODE", "persistent")
+    db, publisher = Mock(), Mock()
+    event = {"sha256":"a"*64}
+    bundle = dict(period_kind="daily",period="2025-10-08",product="VNP46A2",collection="002")
+    db.execute.return_value.fetchone.return_value = (0,)
+    live.publish_lighting(cfg, db, publisher, event, bundle, "october")
+    db.execute.return_value.fetchone.return_value = (2916,)
+    assert live.pending_lighting(cfg, db, publisher)
+    publisher.send.assert_called_once_with("results", "october", event)
+    db.execute.return_value.fetchone.return_value = (3645,)
+    assert not live.pending_lighting(cfg, db, publisher)
+    publisher.send.assert_called_once()
+
+
+def test_job_survives_an_unavailable_process_sample(monkeypatch):
+    from radar_stream import diagnostics
+
+    process = Mock()
+    process.children.side_effect = OSError("process table unavailable")
+    monkeypatch.setattr(diagnostics.psutil, "Process", lambda pid: process)
+    usage = diagnostics.ProcessUsage(123)
+    usage.sample()
+    assert usage.fields()["peak_tree_rss_bytes"] is None
+
+
+def test_lighting_rechecks_after_four_hours_on_same_utc_day(cfg, monkeypatch):
+    from radar_stream import live
+
+    state = cfg.root / "live" / cfg.namespace
+    state.mkdir(parents=True)
+    (state / (live.ACTIVE_PRODUCT + ".success")).write_text(datetime.now(timezone.utc).date().isoformat())
+    latest = Mock(return_value=date(2026, 11, 29))
+    monkeypatch.setattr(live, "latest_day", latest)
+    db, publisher = Mock(), Mock()
+    db.execute.return_value.fetchall.return_value = []
+    db.execute.return_value.fetchone.return_value = (3645,)
+    live.poll_lighting(cfg, db, publisher)
+    live.poll_lighting(cfg, db, publisher)
+    latest.assert_called_once()
+    publisher.send.assert_not_called()
+    assert (state / (live.ACTIVE_PRODUCT + ".success")).read_text() == "2026-11-29"
 
 
 def test_fixture_direct_and_kafka_use_same_complete_bundle(cfg):
@@ -323,6 +383,30 @@ def test_sampling_preserves_first_scan_of_each_utc_slot(cfg, monkeypatch):
     start, end = scans[0][0], scans[-1][0]
     assert list(jobs.sampled(cfg, start, end, 15, False).values()) == ["0", "2", "3"]
     assert list(jobs.sampled(cfg, start, end, 15, True).values()) == ["0", "2"]
+
+
+def test_live_discovery_checks_open_interval_and_late_scans_once(cfg, monkeypatch):
+    monkeypatch.setenv("RADAR_DATASET", "real")
+    cfg = Settings()
+    current = datetime(2025, 10, 8, 1, 9, 30, tzinfo=timezone.utc)
+    class Clock(datetime):
+        @classmethod
+        def now(cls, zone):
+            return current
+
+    monkeypatch.setattr(jobs, "datetime", Clock)
+    def scan(minute):
+        when = current.replace(minute=minute, second=0)
+        return when, when.strftime("%Y/%m/%d/KLSX/KLSX%Y%m%d_%H%M%S_V06")
+
+    listing = Mock(side_effect=[[scan(1), scan(8)], [scan(1), scan(5), scan(8)], [scan(1), scan(5), scan(8)]])
+    monkeypatch.setattr(jobs.source_modules(cfg), "discover", listing)
+    pub = Mock()
+    for expected in (2, 1, 0):
+        assert jobs.discover(cfg, pub, None, True, False, once=True) == expected
+    assert listing.call_args.args[2] == current
+    assert [c.args[2]["source"] for c in pub.send.call_args_list if c.args[0] == "jobs"] == [
+        scan(minute)[1] for minute in (8, 1, 5)]
 
 
 def test_named_csv_preserves_undetect_missing_and_zero(tmp_path):

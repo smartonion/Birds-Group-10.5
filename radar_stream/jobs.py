@@ -155,7 +155,7 @@ def submit(cfg, publisher, job):
 
 
 def sampled(cfg, start, end, minutes, night_only):
-    require(start <= end and minutes > 0, "Invalid sampling window")
+    require(start <= end and (minutes is None or minutes > 0), "Invalid sampling window")
     download = source_modules(cfg)
     from radar.context import solar_elevation
 
@@ -163,26 +163,32 @@ def sampled(cfg, start, end, minutes, night_only):
     for when, key in download.discover(cfg.station, start, end):
         if night_only and solar_elevation(when, -90.6827777778, 38.6986111111) >= -0.833:
             continue
-        selected.setdefault(int(when.timestamp()) // (minutes * 60), key)
+        identity = (key.rsplit("/", 1)[-1].removesuffix(".gz") if minutes is None
+                    else int(when.timestamp()) // (minutes * 60))
+        selected.setdefault(identity, key)
     return selected
 
 
 def discover(cfg, publisher, minutes, night_only, wind, *, once=False, submitted_slot=None, max_catchup=None):
-    require(not cfg.synthetic and minutes > 0, "Discovery needs a real namespace and positive interval")
+    require(not cfg.synthetic and (minutes is None or minutes > 0), "Invalid real discovery interval")
     pause = int(os.getenv("RADAR_DISCOVERY_POLL_S", "120"))
     overlap = int(os.getenv("RADAR_DISCOVERY_OVERLAP_MIN", "60"))
-    require(pause > 0 and overlap >= minutes, "Discovery overlap must cover a sampling interval")
+    require(pause > 0 and overlap >= (minutes or 1), "Discovery overlap must cover a sampling interval")
     cfg.root.mkdir(parents=True, exist_ok=True)
     scope = digest([cfg.topics["jobs"], minutes, night_only, wind, cfg.station, "1.2.0"])
     state = sqlite3.connect(cfg.root / "discovery.sqlite3", timeout=60)
     state.executescript("""CREATE TABLE IF NOT EXISTS slots (scope TEXT, bucket INTEGER, PRIMARY KEY(scope,bucket));
+                          CREATE TABLE IF NOT EXISTS scans (scope TEXT, scan_id TEXT, PRIMARY KEY(scope,scan_id));
                           CREATE TABLE IF NOT EXISTS checkpoints (scope TEXT PRIMARY KEY, until_utc TEXT);""")
+    table, column = ("scans", "scan_id") if minutes is None else ("slots", "bucket")
     try:
         while True:
             current = datetime.now(timezone.utc)
-            # Only select from completed UTC sampling slots; overlap catches late object listings.
-            closed = int(current.timestamp()) // (minutes * 60) * (minutes * 60)
-            end = datetime.fromtimestamp(closed, timezone.utc) - timedelta(microseconds=1)
+            through = current
+            if minutes is not None:
+                closed = int(current.timestamp()) // (minutes * 60) * (minutes * 60)
+                through = datetime.fromtimestamp(closed, timezone.utc) - timedelta(microseconds=1)
+            end = through
             row = state.execute("SELECT until_utc FROM checkpoints WHERE scope=?", (scope,)).fetchone()
             checkpoint = timestamp(row[0]) if row else end
             if max_catchup:
@@ -197,26 +203,29 @@ def discover(cfg, publisher, minutes, night_only, wind, *, once=False, submitted
                 logging.warning("NOAA listing failed; resuming at %s in %ss: %s", start, pause, exc)
                 time.sleep(pause)
                 continue
-            for slot, key in selected.items():
+            submitted = 0
+            candidates = reversed(selected.items()) if minutes is None else selected.items()
+            for slot, key in candidates:
                 with state:
                     state.execute("BEGIN IMMEDIATE")
                     if state.execute(
-                        "SELECT 1 FROM slots WHERE scope=? AND bucket=?", (scope, slot)
+                        f"SELECT 1 FROM {table} WHERE scope=? AND {column}=?", (scope, slot)
                     ).fetchone():
                         continue
                     job = make_job(cfg, key, mode="live", wind=wind)
-                    if submitted_slot is None or not submitted_slot(slot):
+                    if submitted_slot is None or not submitted_slot(job["scan_id"]):
                         publisher.send(
                             "events", job["job_id"], operation(cfg, job, "discovered", discovered_at=now(), source=key)
                         )
                         submit(cfg, publisher, job)
-                    state.execute("INSERT INTO slots VALUES (?,?)", (scope, slot))
+                        submitted += 1
+                    state.execute(f"INSERT INTO {table} VALUES (?,?)", (scope, slot))
             with state:
                 state.execute("INSERT OR REPLACE INTO checkpoints VALUES (?,?)", (scope, end.isoformat()))
-            logging.info("discovery_through=%s sampled_slots=%d", end, len(selected))
+            logging.info("discovery_through=%s candidates=%d submitted=%d", end, len(selected), submitted)
             if once:
-                return
-            if end >= datetime.fromtimestamp(closed, timezone.utc) - timedelta(seconds=1):
+                return submitted
+            if end >= through:
                 time.sleep(pause)
     finally:
         state.close()
@@ -245,6 +254,12 @@ def scientific_call(cfg, job):
             else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
         )
         proc = subprocess.Popen(command, cwd=REPO, env=child_env, **opts)
+        def interrupt(signum, frame):
+            raise KeyboardInterrupt
+
+        handlers = {}
+        if os.name != "nt" and os.getenv("RADAR_STORAGE_MODE") == "persistent":
+            handlers = {s: signal.signal(s, interrupt) for s in (signal.SIGTERM, signal.SIGINT)}
         usage = ProcessUsage(proc.pid)
         deadline = time.monotonic() + cfg.timeout
         try:
@@ -260,7 +275,10 @@ def scientific_call(cfg, job):
             if os.name == "nt":
                 subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=False)
             else:
-                os.killpg(proc.pid, signal.SIGKILL)
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             proc.wait()
             if isinstance(exc, KeyboardInterrupt):
                 raise
@@ -270,6 +288,9 @@ def scientific_call(cfg, job):
                 "retryable": True,
                 **usage.fields(),
             }
+        finally:
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
         if status != 0 or not reply.exists():
             return {
                 "failure": f"Scientific subprocess exited {status} without a response",

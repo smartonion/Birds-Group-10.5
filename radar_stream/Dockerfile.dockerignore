@@ -7,6 +7,11 @@
 !radar_stream/requirements-lighting.txt
 !database/
 !database/radar_store.py
+!database/schema.sql
+!database/observatory.sql
+!database/reader.sql
+!deployment/
+!deployment/*.py
 !radar_processing/
 !radar_processing/radar/
 !radar_processing/radar/**

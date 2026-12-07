@@ -1,0 +1,1511 @@
+{
+  "uid": "birds-live-map",
+  "title": "Live Migration & Light Map",
+  "tags": [
+    "birds"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "15s",
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "15s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "time": {
+    "from": "now-3y",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "hide": 0,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT CASE dataset WHEN 'real' THEN 'Measured' ELSE 'Synthetic fixture' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "definition": "SELECT CASE dataset WHEN 'real' THEN 'Measured' ELSE 'Synthetic fixture' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "refresh": 1
+      },
+      {
+        "name": "station",
+        "label": "Station",
+        "hide": 2,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "definition": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "refresh": 1
+      },
+      {
+        "name": "selection",
+        "label": "Browse",
+        "hide": 0,
+        "type": "custom",
+        "query": "Latest scan : latest, Latest broad coverage : broad, Highlights : highlights, All stored scans : archive",
+        "current": {
+          "text": "Latest scan",
+          "value": "latest"
+        },
+        "options": [
+          {
+            "text": "Latest scan",
+            "value": "latest",
+            "selected": true
+          },
+          {
+            "text": "Latest broad coverage",
+            "value": "broad",
+            "selected": false
+          },
+          {
+            "text": "Highlights",
+            "value": "highlights",
+            "selected": false
+          },
+          {
+            "text": "All stored scans",
+            "value": "archive",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "observation",
+        "label": "Observation",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "WITH scans AS (\n  SELECT *, to_char(observation_time AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI:SS') AS local_time,\n         scan_id='KLSX20251008_012035_V06' AS october\n  FROM bird_activity WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND ${selection:sqlstring} IN ('highlights','archive')\n), best_per_night AS (\n  SELECT DISTINCT ON (night_date) * FROM scans WHERE bird_activity IS NOT NULL\n  ORDER BY night_date, october DESC, bird_activity DESC, radar_coverage_pct DESC NULLS LAST, result_id\n), highlights AS (\n  SELECT * FROM best_per_night ORDER BY october DESC, bird_activity DESC, observation_time DESC LIMIT 6\n), options AS (\n  SELECT 'Automatic' AS label, 'auto' AS id, false AS pinned, NULL::float8 AS activity, NULL::timestamptz AS t\n  WHERE ${selection:sqlstring} IN ('latest','broad')\n  UNION ALL\n  SELECT CASE WHEN october AND ${selection:sqlstring}='highlights' THEN 'October migration | ' ELSE '' END ||\n         local_time || ' CT | activity ' || coalesce(round(bird_activity)::text,'unavailable') ||\n         ' | coverage ' || coalesce(round(radar_coverage_pct)::text || '%','unavailable'), result_id,\n         october AND ${selection:sqlstring}='highlights', CASE WHEN ${selection:sqlstring}='highlights' THEN bird_activity END, observation_time\n  FROM (SELECT * FROM highlights WHERE ${selection:sqlstring}='highlights' UNION ALL SELECT * FROM scans WHERE ${selection:sqlstring}='archive') s\n) SELECT label AS __text,id AS __value FROM options ORDER BY pinned DESC, activity DESC NULLS LAST,t DESC,id",
+        "definition": "WITH scans AS (\n  SELECT *, to_char(observation_time AT TIME ZONE 'America/Chicago','YYYY-MM-DD HH24:MI:SS') AS local_time,\n         scan_id='KLSX20251008_012035_V06' AS october\n  FROM bird_activity WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND ${selection:sqlstring} IN ('highlights','archive')\n), best_per_night AS (\n  SELECT DISTINCT ON (night_date) * FROM scans WHERE bird_activity IS NOT NULL\n  ORDER BY night_date, october DESC, bird_activity DESC, radar_coverage_pct DESC NULLS LAST, result_id\n), highlights AS (\n  SELECT * FROM best_per_night ORDER BY october DESC, bird_activity DESC, observation_time DESC LIMIT 6\n), options AS (\n  SELECT 'Automatic' AS label, 'auto' AS id, false AS pinned, NULL::float8 AS activity, NULL::timestamptz AS t\n  WHERE ${selection:sqlstring} IN ('latest','broad')\n  UNION ALL\n  SELECT CASE WHEN october AND ${selection:sqlstring}='highlights' THEN 'October migration | ' ELSE '' END ||\n         local_time || ' CT | activity ' || coalesce(round(bird_activity)::text,'unavailable') ||\n         ' | coverage ' || coalesce(round(radar_coverage_pct)::text || '%','unavailable'), result_id,\n         october AND ${selection:sqlstring}='highlights', CASE WHEN ${selection:sqlstring}='highlights' THEN bird_activity END, observation_time\n  FROM (SELECT * FROM highlights WHERE ${selection:sqlstring}='highlights' UNION ALL SELECT * FROM scans WHERE ${selection:sqlstring}='archive') s\n) SELECT label AS __text,id AS __value FROM options ORDER BY pinned DESC, activity DESC NULLS LAST,t DESC,id",
+        "refresh": 1,
+        "sort": 0,
+        "current": {
+          "text": "Automatic",
+          "value": "auto"
+        },
+        "options": []
+      },
+      {
+        "name": "resolution",
+        "label": "Grid (km)",
+        "hide": 0,
+        "type": "custom",
+        "query": "3,6",
+        "current": {
+          "text": "6",
+          "value": "6"
+        },
+        "options": [
+          {
+            "text": "3",
+            "value": "3",
+            "selected": false
+          },
+          {
+            "text": "6",
+            "value": "6",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "System stats",
+      "url": "/d/stl-klsx-system/system-stats?var-dataset=${dataset:percentencode}&from=now-24h&to=now",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
+    },
+    {
+      "type": "link",
+      "title": "Bird activity and light",
+      "url": "/d/birds-light-overlap?var-dataset=${dataset:percentencode}",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "type": "dashboards",
+      "title": "Dashboards",
+      "tags": [
+        "birds"
+      ],
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": false
+    }
+  ],
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Scan time",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT observation_time AS \"Scan\" FROM s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsLocal"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "id": 1
+    },
+    {
+      "type": "stat",
+      "title": "Scan age",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT age_s FROM s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      },
+      "id": 2
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Bird activity",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT bird_activity FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "suffix: cm²/km²",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Regional ground track",
+      "gridPos": {
+        "x": 13,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT coalesce(travel_direction||'  '||round(travel_direction_deg::numeric)::text||'°','Unresolved') AS track FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#68A8FF"
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Ground speed",
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT ground_speed_kmh FROM s",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#68A8FF"
+          },
+          "unit": "velocitykmh",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "type": "geomap",
+      "title": "Bird activity and city lights",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 18
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L0",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance, to_char(period,'YYYY-MM') AS \"Reference month\", product AS \"Satellite product\" FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance < 1"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L1",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance, to_char(period,'YYYY-MM') AS \"Reference month\", product AS \"Satellite product\" FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 1 AND radiance < 10"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "L2",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT latitude, longitude, radiance, to_char(period,'YYYY-MM') AS \"Reference month\", product AS \"Satellite product\" FROM map_monthly_radiance WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND radiance >= 10"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "B",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT b.latitude,b.longitude,b.bird_activity,s.travel_direction_deg AS heading\nFROM s JOIN bird_map b USING(dataset,station,result_id)\nWHERE b.resolution_km=${resolution:sqlstring}::int AND b.radar_valid AND b.bird_activity>0\n  AND (s.travel_direction_deg IS NOT NULL AND s.ground_speed_kmh IS NOT NULL) IS TRUE"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "C",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT b.latitude,b.longitude,b.bird_activity,s.travel_direction_deg AS heading\nFROM s JOIN bird_map b USING(dataset,station,result_id)\nWHERE b.resolution_km=${resolution:sqlstring}::int AND b.radar_valid AND b.bird_activity>0\n  AND (s.travel_direction_deg IS NOT NULL AND s.ground_speed_kmh IS NOT NULL) IS NOT TRUE"
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "D",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT DISTINCT ON (label) label, latitude, longitude, radiance_value FROM light_pollution WHERE is_synthetic = (${dataset:sqlstring} = 'fixture') ORDER BY label, is_synthetic, fetched_at DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "radiance"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "nW/cm²/sr"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bird_activity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "cm²/km²"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": 38.68,
+          "lon": -90.55,
+          "zoom": 9
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showScale": true
+        },
+        "basemap": {
+          "type": "xyz",
+          "name": "Basemap",
+          "config": {
+            "url": "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+            "attribution": "Tiles © Esri"
+          }
+        },
+        "layers": [
+          {
+            "type": "xyz",
+            "name": "City names",
+            "config": {
+              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+              "attribution": "Tiles © Esri, HERE, Garmin, OpenStreetMap contributors and the GIS user community"
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Dark (under 1)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L0"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#acacac"
+                },
+                "fillOpacity": 0.32,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "opacity": 0.32
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Lit (1–10)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L1"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#bd873d"
+                },
+                "fillOpacity": 0.86,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "opacity": 0.72
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "City lights: Very bright (10+)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "L2"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 4
+                },
+                "color": {
+                  "fixed": "#ffda65"
+                },
+                "fillOpacity": 0.86,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/square.svg"
+                },
+                "opacity": 0.85
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Bird activity (size) and regional direction (arrow)",
+            "filterData": {
+              "id": "byRefId",
+              "options": "B"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "field": "bird_activity",
+                  "min": 8,
+                  "max": 24,
+                  "fixed": 10
+                },
+                "color": {
+                  "fixed": "#78e8ff"
+                },
+                "fillOpacity": 1,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/unicons/arrow-up.svg"
+                },
+                "rotation": {
+                  "field": "heading",
+                  "fixed": 0,
+                  "min": -360,
+                  "max": 360,
+                  "mode": "mod"
+                },
+                "opacity": 0.85
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Birds, direction unknown",
+            "filterData": {
+              "id": "byRefId",
+              "options": "C"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "field": "bird_activity",
+                  "min": 4,
+                  "max": 14,
+                  "fixed": 6
+                },
+                "color": {
+                  "fixed": "#33d6ff"
+                },
+                "fillOpacity": 0.9,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "opacity": 0.75
+              }
+            }
+          },
+          {
+            "type": "markers",
+            "name": "Light Pollution Map reading",
+            "filterData": {
+              "id": "byRefId",
+              "options": "D"
+            },
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "fixed": 8
+                },
+                "color": {
+                  "fixed": "#ffffff"
+                },
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/star.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      },
+      "id": 26
+    },
+    {
+      "type": "barchart",
+      "title": "Activity by altitude (selected scan)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT round(altitude_m)::text || ' m' AS \"Altitude (m)\", bird_activity_at_altitude AS \"Activity\" FROM bird_altitudes WHERE dataset='$dataset' AND station='$station' AND result_id IN (SELECT result_id FROM s) ORDER BY altitude_m DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activity"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "cm²/km³"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 6
+    },
+    {
+      "type": "barchart",
+      "title": "Activity through the night",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT to_char(observation_time AT TIME ZONE 'America/Chicago','HH24:MI') AS \"Local time\", bird_activity AS \"Activity\" FROM bird_activity WHERE dataset='$dataset' AND station='$station' AND night_date=(SELECT night_date FROM s) ORDER BY observation_time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 7
+    },
+    {
+      "id": 28,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 2
+      },
+      "options": {
+        "mode": "html",
+        "content": "<div style=\"line-height:1.7\"><b>Bird activity</b> &nbsp; <span style=\"color:#78e8ff\">&#8593;</span> Regional direction &nbsp; <span style=\"color:#33d6ff\">&#9679;</span> Direction unknown &nbsp; / &nbsp; Larger marks = more activity &emsp; <b>Monthly light</b> &nbsp; <span style=\"color:#acacac\">&#9632;</span> Dark (&lt;1) &nbsp; <span style=\"color:#bd873d\">&#9632;</span> Lit (1&#8211;&lt;10) &nbsp; <span style=\"color:#ffda65\">&#9632;</span> Bright (10+) nW/cm&#178;/sr &emsp; &#9734; Light Pollution Map reading</div>"
+      }
+    },
+    {
+      "id": 27,
+      "type": "table",
+      "title": "Uploads and status",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH latest_event AS (\n  SELECT DISTINCT ON (scan_id) scan_id, observation_time, job_id, attempt, namespace,\n         job_status, worker_id, error, published_at\n  FROM system_status\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND $__timeFilter(observation_time)\n  ORDER BY scan_id, published_at DESC, event_id DESC\n), stored AS (\n  SELECT DISTINCT ON (scan_id) scan_id, utc, ingested_at, attempt\n  FROM radar_results\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND $__timeFilter(utc)\n  ORDER BY scan_id, ingested_at DESC, result_id\n), active AS (\n  SELECT DISTINCT ON (namespace,job_id) namespace,job_id,worker_id,attempt,checked_at\n  FROM worker_status\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND online AND state='processing'\n  ORDER BY namespace,job_id,checked_at DESC\n), uploads AS (\n  SELECT coalesce(s.utc,e.observation_time) AS observed,\n         coalesce(s.scan_id,e.scan_id) AS upload, 'Radar' AS source,\n         CASE WHEN s.scan_id IS NOT NULL THEN 'Stored'\n              WHEN w.job_id IS NOT NULL AND w.attempt >= e.attempt AND e.job_status IN ('discovered','submitted','started','retry_scheduled','failed_attempt') THEN 'Processing'\n              WHEN e.job_status='discovered' THEN 'Discovered'\n              WHEN e.job_status='submitted' THEN 'Queued'\n              WHEN e.job_status='started' THEN 'Started'\n              WHEN e.job_status='retry_scheduled' THEN 'Retry queued'\n              WHEN e.job_status='failed_attempt' THEN 'Attempt failed'\n              WHEN e.job_status='terminal_failure' THEN 'Failed'\n              WHEN e.job_status='completed' THEN 'Published' ELSE e.job_status END AS status,\n         coalesce(w.attempt,e.attempt,s.attempt) AS attempt,\n         coalesce(w.worker_id,e.worker_id) AS worker,\n         CASE WHEN s.scan_id IS NULL AND e.job_status IN ('failed_attempt','retry_scheduled','terminal_failure') THEN e.error END AS detail\n  FROM latest_event e FULL JOIN stored s USING(scan_id)\n  LEFT JOIN active w ON w.namespace=e.namespace AND w.job_id=e.job_id\n  UNION ALL\n  SELECT period::timestamp AT TIME ZONE 'UTC',\n         concat(product,' ',CASE WHEN period_kind='monthly' THEN to_char(period,'YYYY-MM') ELSE period::text END,' (',collection,')'),\n         'Lighting', 'Stored', NULL, NULL, NULL\n  FROM radar_lighting_products\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND $__timeFilter(period::timestamp AT TIME ZONE 'UTC')\n)\nSELECT upload AS \"Upload\", status AS \"Status\", source AS \"Source\", attempt AS \"Attempt\", worker AS \"Worker\", detail AS \"Failure detail\"\nFROM uploads ORDER BY observed DESC, upload"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": true
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Upload"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 260
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 125
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Source"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Attempt"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Worker"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 165
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Bird activity by light level",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "type": "barchart",
+          "title": "Average bird activity by light level",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 31,
+            "w": 8,
+            "h": 10
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT radiance_category AS \"Light level\", avg(bird_activity) AS \"Activity\" FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY radiance_category ORDER BY array_position(ARRAY['dark','intermediate','bright'], radiance_category)"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cm²/km²",
+              "color": {
+                "mode": "continuous-YlRd"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "vertical",
+            "showValue": "never",
+            "legend": {
+              "showLegend": false
+            },
+            "xTickLabelSpacing": 100
+          },
+          "id": 10
+        },
+        {
+          "type": "xychart",
+          "title": "Radiance vs bird activity (per cell)",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 8,
+            "y": 31,
+            "w": 16,
+            "h": 10
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT avg(radiance) AS radiance, avg(bird_activity) AS bird_activity FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY cell_id"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "show": "points",
+                "pointSize": {
+                  "fixed": 4
+                }
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "radiance"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "nW/cm²/sr"
+                  },
+                  {
+                    "id": "custom.scaleDistribution",
+                    "value": {
+                      "type": "log",
+                      "log": 10
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "bird_activity"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "cm²/km²"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "mapping": "auto",
+            "series": [
+              {}
+            ],
+            "legend": {
+              "showLegend": false
+            }
+          },
+          "id": 11
+        },
+        {
+          "type": "timeseries",
+          "title": "Nightly activity by light level",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 41,
+            "w": 24,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "time_series",
+              "rawSql": "SELECT night_date::timestamp AS time, radiance_category AS metric, avg(bird_activity) AS value FROM birds_and_lights WHERE dataset='$dataset' AND station='$station' AND resolution_km=$resolution AND paired AND $__timeFilter(observation_time) GROUP BY 1, 2 ORDER BY 1"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cm²/km²",
+              "custom": {
+                "drawStyle": "points",
+                "pointSize": 6,
+                "spanNulls": false,
+                "showPoints": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "dark"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "intermediate"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "bright"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 12
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "row",
+      "title": "Migration trends",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "type": "timeseries",
+          "title": "Nightly average bird activity",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 16,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT period_start AS time, average_bird_activity AS \"Activity\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='nightly' AND $__timeFilter(period_start) ORDER BY 1"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cm²/km²",
+              "custom": {
+                "drawStyle": "points",
+                "pointSize": 6,
+                "spanNulls": false,
+                "showPoints": "auto"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 14
+        },
+        {
+          "type": "barchart",
+          "title": "Monthly average activity",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 32,
+            "w": 8,
+            "h": 9
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT to_char(period_start,'YYYY-MM') AS \"Month\", average_bird_activity AS \"Activity\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='monthly' AND $__timeFilter(period_start) ORDER BY period_start"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cm²/km²",
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "vertical",
+            "showValue": "never",
+            "legend": {
+              "showLegend": false
+            },
+            "xTickLabelSpacing": 100
+          },
+          "id": 15
+        },
+        {
+          "type": "timeseries",
+          "title": "Ground speed and altitude",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 41,
+            "w": 16,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT observation_time AS time, ground_speed_kmh AS \"Ground speed (km/h)\", average_altitude_m AS \"Altitude (m)\" FROM bird_activity WHERE dataset='$dataset' AND station='$station' AND $__timeFilter(observation_time) ORDER BY 1"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "points",
+                "pointSize": 6,
+                "spanNulls": false,
+                "showPoints": "auto"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Altitude (m)"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "lengthm"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "id": 16
+        },
+        {
+          "type": "barchart",
+          "title": "Where they fly (average profile)",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 41,
+            "w": 8,
+            "h": 8
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT round(altitude_m)::text AS \"Altitude (m)\", avg(bird_activity_at_altitude) AS \"Activity\" FROM bird_altitudes WHERE dataset='$dataset' AND station='$station' AND $__timeFilter(observation_time) GROUP BY altitude_m ORDER BY altitude_m DESC"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cm²/km³",
+              "color": {
+                "mode": "palette-classic"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "orientation": "horizontal",
+            "showValue": "never",
+            "legend": {
+              "showLegend": false
+            },
+            "xTickLabelSpacing": 100
+          },
+          "id": 17
+        },
+        {
+          "type": "table",
+          "title": "Seasonal summary",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 49,
+            "w": 24,
+            "h": 7
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "postgres",
+                "uid": "birds-pg"
+              },
+              "refId": "A",
+              "rawQuery": true,
+              "editorMode": "code",
+              "format": "table",
+              "rawSql": "SELECT period AS \"Season\", round(average_bird_activity) AS \"Avg activity (cm²/km²)\", round(average_ground_speed_kmh) AS \"Speed (km/h)\", travel_direction AS \"Heading\", round(average_altitude_m) AS \"Altitude (m)\", observations AS \"Scans\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='seasonal' AND $__timeFilter(period_start) ORDER BY period_start DESC"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "options": {},
+          "id": 18
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Movement",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "WITH s AS MATERIALIZED (\n  SELECT b.*, extract(epoch FROM now()-observation_time) AS age_s FROM bird_activity b\n  WHERE dataset=${dataset:sqlstring} AND station=${station:sqlstring} AND (${selection:sqlstring}='latest' OR (${selection:sqlstring}='broad' AND measurement_quality='broad')\n    OR (${selection:sqlstring} IN ('highlights','archive') AND result_id=${observation:sqlstring}))\n  ORDER BY observation_time DESC,result_id LIMIT 1\n) SELECT round(ground_speed_kmh)||' km/h '||travel_direction AS m FROM s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "id": 25
+    }
+  ]
+}

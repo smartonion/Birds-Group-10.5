@@ -1,0 +1,2213 @@
+{
+  "uid": "stl-klsx-system",
+  "title": "System stats",
+  "tags": [
+    "KLSX observatory",
+    "birds"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": true,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "45s",
+  "timepicker": {
+    "refresh_intervals": [
+      "30s",
+      "45s",
+      "1m",
+      "5m"
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Live Migration & Light Map",
+      "url": "/d/birds-live-map?var-dataset=${dataset:percentencode}",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
+    },
+    {
+      "type": "link",
+      "title": "Bird activity and light",
+      "url": "/d/birds-light-overlap?var-dataset=${dataset:percentencode}",
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    },
+    {
+      "type": "dashboards",
+      "title": "Dashboards",
+      "tags": [
+        "birds"
+      ],
+      "asDropdown": true,
+      "includeVars": true,
+      "keepTime": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "type": "custom",
+        "query": "Measured : real, Synthetic fixture : fixture",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "Measured",
+          "value": "real"
+        },
+        "options": [
+          {
+            "text": "Measured",
+            "value": "real",
+            "selected": true
+          },
+          {
+            "text": "Synthetic fixture",
+            "value": "fixture",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "namespace",
+        "label": "Stream",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "definition": "SELECT __text,__value FROM (SELECT 'All namespaces' AS __text,'all' AS __value,0 AS ord UNION ALL SELECT DISTINCT namespace,namespace,1 FROM (SELECT namespace FROM system_status WHERE dataset=${dataset:sqlstring} UNION SELECT namespace FROM stream_health WHERE dataset=${dataset:sqlstring}) n WHERE namespace IS NOT NULL) t ORDER BY ord,__text",
+        "query": "SELECT __text,__value FROM (SELECT 'All namespaces' AS __text,'all' AS __value,0 AS ord UNION ALL SELECT DISTINCT namespace,namespace,1 FROM (SELECT namespace FROM system_status WHERE dataset=${dataset:sqlstring} UNION SELECT namespace FROM stream_health WHERE dataset=${dataset:sqlstring}) n WHERE namespace IS NOT NULL) t ORDER BY ord,__text",
+        "refresh": 1,
+        "sort": 0,
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "All namespaces",
+          "value": "all"
+        },
+        "options": []
+      },
+      {
+        "name": "interval",
+        "label": "Time interval",
+        "type": "custom",
+        "query": "5 minutes, 15 minutes, 1 hour, 6 hours",
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {
+          "text": "15 minutes",
+          "value": "15 minutes"
+        },
+        "options": [
+          {
+            "text": "5 minutes",
+            "value": "5 minutes",
+            "selected": false
+          },
+          {
+            "text": "15 minutes",
+            "value": "15 minutes",
+            "selected": true
+          },
+          {
+            "text": "1 hour",
+            "value": "1 hour",
+            "selected": false
+          },
+          {
+            "text": "6 hours",
+            "value": "6 hours",
+            "selected": false
+          }
+        ]
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Retries and failures",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "#F4B65C",
+        "target": {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT published_at AS time,job_status||' · '||coalesce(worker_id,job_id) AS text FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND job_status IN ('retry_scheduled','terminal_failure','failed_attempt') AND $__timeFilter(published_at) ORDER BY time LIMIT 100",
+          "rawQuery": true,
+          "format": "table"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Completed jobs",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT (namespace,logical_job_id)) FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(published_at) AND job_status='completed'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#6DD6A0"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Workers online",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) FROM worker_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND online",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Failed attempts",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT count(*) FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(published_at) AND job_status='failed_attempt'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#C9D5DE",
+                "value": null
+              },
+              {
+                "color": "#F4B65C",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Jobs that stopped after a failure",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT (namespace,logical_job_id)) FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(published_at) AND job_status='terminal_failure'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#C9D5DE",
+                "value": null
+              },
+              {
+                "color": "#F57A76",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Kafka messages waiting",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 14,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT checked_at AS time,CASE WHEN count(consumer_lag)=count(*) THEN sum(consumer_lag)::float8 END AS value,concat_ws(' / ',namespace,consumer_group) AS metric FROM stream_lag_history WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(checked_at) GROUP BY checked_at,namespace,consumer_group ORDER BY 1,3",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Latest worker check-in",
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 10,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT worker_id,state,checked_at,attempt,namespace,host,job_id FROM worker_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) ORDER BY checked_at DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "worker_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Worker"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "state"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "checked_at"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last check-in"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "job_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Job"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "attempt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Attempt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "host"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Host"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 8,
+      "type": "volkovlabs-echarts-panel",
+      "title": "Worker status over time",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "WITH points AS (SELECT checked_at,worker_id,namespace,state,lead(checked_at) OVER (PARTITION BY dataset,station,namespace,worker_id ORDER BY checked_at) AS nxt FROM radar_worker_samples WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND checked_at<=$__timeTo()::timestamptz),\nperiods AS (SELECT concat_ws(' / ',namespace,worker_id) AS worker,state,greatest(checked_at,$__timeFrom()::timestamptz) AS a,least(checked_at+interval '60 seconds',nxt,$__timeTo()::timestamptz) AS b FROM points UNION ALL SELECT concat_ws(' / ',namespace,worker_id),'offline',greatest(checked_at+interval '60 seconds',$__timeFrom()::timestamptz),least(nxt,$__timeTo()::timestamptz) FROM points)\nSELECT worker,state,a,b FROM periods WHERE b>a ORDER BY a LIMIT 15000",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "map": "none",
+        "themeEditor": {},
+        "editorMode": "code",
+        "getOption": "const frame=context.panel.data.series[0]; const fields=frame?.fields??[];\nconst rows=Array.from({length:frame?.length??0},(_,i)=>Object.fromEntries(fields.map(f=>[f.name,f.values[i]])));\nconst ink='#C9D5DE', mute='#8999A9', cyan='#39DBDB', amber='#F4B65C', green='#6DD6A0', purple='#C497FF', blue='#68A8FF';\nconst bg='#131820', line='#2B353F', base={animation:false,backgroundColor:'transparent',textStyle:{fontFamily:'Inter,Arial,sans-serif',color:ink},grid:{left:62,right:22,top:30,bottom:46,containLabel:false},tooltip:{trigger:'axis',confine:true},legend:{top:0,textStyle:{color:mute,fontSize:10}},color:[cyan,amber,green,purple,blue]};\nconst axis={axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,fontSize:10,hideOverlap:true},splitLine:{lineStyle:{color:line}}};\nconst fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});\nconst clock=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hour12:false});\nconst day=t=>new Date(t).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'});\nconst empty=(msg='No measurements for this selection')=>({...base,graphic:{type:'text',left:'center',top:'middle',style:{text:msg,fill:mute,font:'13px sans-serif'}}});\nif(!rows.length)return empty();\n\nconst workers=[...new Set(rows.map(r=>r.worker))]; const colors={idle:'#427C89',online:'#579F9E',processing:cyan,paused:amber,offline:'#575D6C'};\nconst start=context.panel.data.timeRange.from.valueOf(),end=context.panel.data.timeRange.to.valueOf();\nconst key=Object.entries(colors).map(([k,c],i)=>({type:'text',left:145+80*i,top:0,style:{text:'■ '+k,fill:c,font:'11px sans-serif'}}));\nreturn {...base,graphic:key,grid:{left:148,right:20,top:26,bottom:37},tooltip:{trigger:'item',formatter:p=>rows[p.dataIndex].worker+'<br/>'+rows[p.dataIndex].state+' · '+clock(p.value[1])+'–'+clock(p.value[2])},xAxis:{...axis,type:'time',min:start,max:end,axisLabel:{...axis.axisLabel,formatter:clock}},yAxis:{...axis,type:'category',data:workers,axisLabel:{color:mute,width:133,overflow:'truncate',formatter:v=>v.split(' / ').pop()}},series:[{type:'custom',dimensions:['Worker','Start','End'],encode:{x:[1,2],y:0},data:rows.map(r=>[workers.indexOf(r.worker),r.a,r.b]),renderItem:(params,api)=>{const a=api.coord([api.value(1),api.value(0)]),b=api.coord([api.value(2),api.value(0)]);return {type:'rect',shape:{x:a[0],y:a[1]-7,width:Math.max(1,b[0]-a[0]),height:14},style:{fill:colors[rows[params.dataIndex].state]||mute}}}}]};"
+      },
+      "pluginVersion": "7.1.0"
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Jobs completed per minute",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT bucket_start AS time,jobs_per_minute AS \"Jobs / min\" FROM stream_rates($__timeFrom()::timestamptz,$__timeTo()::timestamptz,greatest(${interval:sqlstring}::interval,($__timeTo()::timestamptz-$__timeFrom()::timestamptz)/800),${dataset:sqlstring},nullif(${namespace:sqlstring},'all')) ORDER BY time",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "suffix: jobs/min",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Completed attempts, failures and retries",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT bucket_start AS time,completed_attempts AS \"Completed\",failed_attempts AS \"Failed\",retries_scheduled AS \"Retries\",cached_results AS \"Cached\" FROM stream_rates($__timeFrom()::timestamptz,$__timeTo()::timestamptz,greatest(${interval:sqlstring}::interval,($__timeTo()::timestamptz-$__timeFrom()::timestamptz)/800),${dataset:sqlstring},nullif(${namespace:sqlstring},'all')) ORDER BY time",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6DD6A0"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F57A76"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Retries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F4B65C"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cached"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#68A8FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Time from queue to storage",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT date_bin(${interval:sqlstring}::interval,processing_completed_at,$__timeFrom()::timestamptz) AS time,percentile_cont(0.5) WITHIN GROUP (ORDER BY end_to_end_s) AS \"Median\",percentile_cont(0.95) WITHIN GROUP (ORDER BY end_to_end_s) AS \"P95\" FROM job_latency WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(processing_completed_at) AND end_to_end_s IS NOT NULL GROUP BY 1 ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Median"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#39DBDB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#C497FF"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Time spent at each step (seconds)",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT processing_completed_at AS \"Completed\",worker_id,queue_wait_s,processing_s,result_publication_s,storage_wait_s,database_write_s,persistence_latency_s,end_to_end_s FROM job_latency WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(processing_completed_at) ORDER BY processing_completed_at DESC LIMIT 150",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "worker_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Worker"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "queue_wait_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Queue wait"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processing_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processing"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "result_publication_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Publishing"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "storage_wait_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Storage wait"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "database_write_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Database write"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "persistence_latency_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Wait and write"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "end_to_end_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Total time"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Radar processing time by step",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT e.key AS \"Measured stage\",count(*) AS \"Measurements\",round(avg(e.value::float8)::numeric,2) AS \"Mean s\",round((percentile_cont(.95) WITHIN GROUP(ORDER BY e.value::float8))::numeric,2) AS \"P95 s\" FROM radar_processing_events r CROSS JOIN LATERAL jsonb_each_text(CASE WHEN jsonb_typeof(event->'timing_s')='object' THEN event->'timing_s' ELSE '{}'::jsonb END) e WHERE r.dataset=${dataset:sqlstring} AND r.station='KLSX' AND (${namespace:sqlstring}='all' OR event->>'namespace'=${namespace:sqlstring}) AND state='completed' AND $__timeFilter(r.published_at) AND e.key<>'total_to_manifest' GROUP BY 1 ORDER BY avg(e.value::float8) DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Measured stage"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Step"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mean s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average (s)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95 s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "95th percentile (s)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "CPU and memory per job attempt",
+      "gridPos": {
+        "x": 12,
+        "y": 34,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT processing_completed_at AS \"Completed\",worker_id,avg_cpu_pct AS \"Mean CPU %\",cpu_time_s AS \"CPU seconds\",peak_memory_bytes AS \"Peak tree RSS\",sampled_processes AS \"Processes\",cached_result FROM job_latency WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(processing_completed_at) AND (cpu_time_s IS NOT NULL OR peak_memory_bytes IS NOT NULL) ORDER BY processing_completed_at DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peak tree RSS"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "displayName",
+                "value": "Peak memory"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "worker_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Worker"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mean CPU %"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average CPU (%)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cached_result"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Used saved result"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Free disk space",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT checked_at AS time,free_bytes AS value,concat_ws(' / ',namespace,host) AS metric FROM stream_health WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(checked_at) ORDER BY time",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Success rate for jobs and attempts",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT bucket_start AS time,attempt_success_pct AS \"Attempts\",job_success_pct AS \"Logical jobs\" FROM stream_rates($__timeFrom()::timestamptz,$__timeTo()::timestamptz,greatest(${interval:sqlstring}::interval,($__timeTo()::timestamptz-$__timeFrom()::timestamptz)/800),${dataset:sqlstring},nullif(${namespace:sqlstring},'all')) ORDER BY time",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 12,
+            "showPoints": "always",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Attempts"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#68A8FF"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Logical jobs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#6DD6A0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 17,
+      "type": "table",
+      "title": "Which jobs recovered after a failure?",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 13,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT logical_job_id, count(*) FILTER(WHERE job_status='failed_attempt') AS failed_attempts,max(attempt) AS attempts_seen,bool_or(job_status='retry_scheduled') AS retried,bool_or(job_status='terminal_failure') AS terminal,bool_or(job_status='failed_attempt') AND bool_or(job_status='completed') AS recovered,max(published_at) AS last_event FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(published_at) GROUP BY namespace,logical_job_id HAVING bool_or(job_status IN ('failed_attempt','retry_scheduled','terminal_failure')) ORDER BY last_event DESC LIMIT 60",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "logical_job_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Job"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed_attempts"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Failed attempts"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "attempts_seen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Highest attempt number"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "retried"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Retry scheduled"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "terminal"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stopped after failure"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "recovered"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Recovered"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "last_event"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Last update"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Processing pauses and Kafka monitoring errors",
+      "gridPos": {
+        "x": 13,
+        "y": 48,
+        "w": 11,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT checked_at,namespace,host,free_bytes,inference_paused,lag_error FROM stream_health WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(checked_at) ORDER BY checked_at DESC LIMIT 120",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "free_bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "displayName",
+                "value": "Free disk space"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "checked_at"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Checked at"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "namespace"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stream"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "host"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Host"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "inference_paused"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processing paused"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lag_error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Kafka monitoring error"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "Latest data from each source",
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT * FROM (SELECT 'Stored NOAA radar' AS feed,max(observation_time)::text AS latest FROM bird_activity WHERE dataset=${dataset:sqlstring} UNION ALL SELECT 'Direct satellite · '||product,max(period)::text FROM radar_lighting_products WHERE dataset=${dataset:sqlstring} AND period_kind='daily' GROUP BY product UNION ALL SELECT 'Monthly composite',max(period)::text FROM radar_lighting_products WHERE dataset=${dataset:sqlstring} AND period_kind='monthly' UNION ALL SELECT 'Radar with wind',max(observation_time)::text FROM bird_movement WHERE dataset=${dataset:sqlstring} AND wind_available UNION ALL SELECT 'Paired analysis night',max(night_date)::text FROM lighting_comparison WHERE dataset=${dataset:sqlstring}) f",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "feed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Source"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "latest"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latest observation"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "Worker benchmark results",
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT namespace,count(DISTINCT logical_job_id) AS \"Jobs\",count(DISTINCT worker_id) AS \"Workers executing\",max(processing_completed_at)-min(submitted_at) AS \"Observed batch window\",avg(cpu_time_s) AS \"Mean CPU s\" FROM job_latency WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND namespace ILIKE '%benchmark%' AND job_status='completed' AND NOT coalesce(cached_result,false) AND $__timeFilter(processing_completed_at) GROUP BY namespace",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "namespace"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stream"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Workers executing"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Workers used"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Observed batch window"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Batch duration"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mean CPU s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average CPU time (s)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 21,
+      "type": "table",
+      "title": "Job event log",
+      "gridPos": {
+        "x": 0,
+        "y": 63,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT p.published_at,p.job_status,p.job_id,p.attempt,p.worker_id,p.observation_time,p.processing_time_s,p.stage,p.error,b.measurement_quality FROM system_status p LEFT JOIN bird_activity b USING(dataset,station,result_id) WHERE p.dataset=${dataset:sqlstring} AND p.station='KLSX' AND (${namespace:sqlstring}='all' OR p.namespace=${namespace:sqlstring}) AND $__timeFilter(p.published_at) ORDER BY p.published_at DESC LIMIT 120",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "published_at"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Event time"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "job_status"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Status"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "job_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Job"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "attempt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Attempt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "worker_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Worker"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "observation_time"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Scan time"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "processing_time_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Processing time (s)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "stage"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Step"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Error"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "measurement_quality"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Scan quality"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 22,
+      "type": "table",
+      "title": "Scans found, queued and completed",
+      "gridPos": {
+        "x": 0,
+        "y": 71,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT count(DISTINCT (namespace,logical_job_id)) FILTER(WHERE job_status='discovered') AS \"Discovered\",count(DISTINCT (namespace,logical_job_id)) FILTER(WHERE job_status='submitted') AS \"Submitted\",count(DISTINCT (namespace,logical_job_id)) FILTER(WHERE job_status='completed') AS \"Completed\",count(*) FILTER(WHERE job_status='retry_scheduled') AS \"Retries\",count(*) FILTER(WHERE job_status='completed' AND cached_result) AS \"Cache hits\" FROM system_status WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND $__timeFilter(published_at)",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cache hits"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Saved results used"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    },
+    {
+      "id": 23,
+      "type": "table",
+      "title": "Processing time by worker",
+      "gridPos": {
+        "x": 12,
+        "y": 71,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "editorMode": "code",
+          "rawSql": "SELECT worker_id,cached_result,count(*) AS \"Attempts\",round((percentile_cont(.5) WITHIN GROUP(ORDER BY attempt_duration_s))::numeric,2) AS \"Median s\",round((percentile_cont(.95) WITHIN GROUP(ORDER BY attempt_duration_s))::numeric,2) AS \"P95 s\",round(avg(observation_to_store_s)::numeric,1) AS \"Mean scan-to-store s\" FROM job_latency WHERE dataset=${dataset:sqlstring} AND station='KLSX' AND (${namespace:sqlstring}='all' OR namespace=${namespace:sqlstring}) AND job_status='completed' AND $__timeFilter(processing_completed_at) GROUP BY 1,2 ORDER BY worker_id,cached_result",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#39DBDB"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "minWidth": 78
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "worker_id"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Worker"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cached_result"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Used saved result"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Median s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Median (s)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "P95 s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "95th percentile (s)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mean scan-to-store s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Average scan to storage (s)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "pluginVersion": "11.6.0"
+    }
+  ]
+}

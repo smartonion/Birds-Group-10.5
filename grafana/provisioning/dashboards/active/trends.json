@@ -1,0 +1,299 @@
+{
+  "uid": "birds-trends",
+  "title": "Migration Trends",
+  "tags": [
+    "birds"
+  ],
+  "timezone": "America/Chicago",
+  "schemaVersion": 39,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "1m",
+  "time": {
+    "from": "now-3y",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "dataset",
+        "label": "Data",
+        "hide": 0,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT CASE dataset WHEN 'real' THEN 'Measured' ELSE 'Synthetic fixture' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "definition": "SELECT CASE dataset WHEN 'real' THEN 'Measured' ELSE 'Synthetic fixture' END AS __text, dataset AS __value FROM radar_results GROUP BY dataset ORDER BY dataset <> 'real'",
+        "refresh": 1
+      },
+      {
+        "name": "station",
+        "label": "Station",
+        "hide": 2,
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "birds-pg"
+        },
+        "query": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "definition": "SELECT DISTINCT station FROM radar_results WHERE dataset='$dataset'",
+        "refresh": 1
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "birds"
+      ],
+      "asDropdown": true,
+      "title": "Dashboards",
+      "includeVars": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Nightly average bird activity",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT period_start AS time, average_bird_activity AS \"Activity\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='nightly' AND $__timeFilter(period_start) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6,
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 1
+    },
+    {
+      "type": "barchart",
+      "title": "Monthly average activity",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT to_char(period_start,'YYYY-MM') AS \"Month\", average_bird_activity AS \"Activity\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='monthly' AND $__timeFilter(period_start) ORDER BY period_start"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km²",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 2
+    },
+    {
+      "type": "timeseries",
+      "title": "Ground speed and altitude",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT observation_time AS time, ground_speed_kmh AS \"Ground speed (km/h)\", average_altitude_m AS \"Altitude (m)\" FROM bird_activity WHERE dataset='$dataset' AND station='$station' AND $__timeFilter(observation_time) ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 6,
+            "spanNulls": false,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Altitude (m)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "lengthm"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 3
+    },
+    {
+      "type": "barchart",
+      "title": "Where they fly (average profile)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 9,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT round(altitude_m)::text AS \"Altitude (m)\", avg(bird_activity_at_altitude) AS \"Activity\" FROM bird_altitudes WHERE dataset='$dataset' AND station='$station' AND $__timeFilter(observation_time) GROUP BY altitude_m ORDER BY altitude_m DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cm²/km³",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "never",
+        "legend": {
+          "showLegend": false
+        },
+        "xTickLabelSpacing": 100
+      },
+      "id": 4
+    },
+    {
+      "type": "table",
+      "title": "Seasonal summary",
+      "datasource": {
+        "type": "postgres",
+        "uid": "birds-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "birds-pg"
+          },
+          "refId": "A",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT period AS \"Season\", round(average_bird_activity) AS \"Avg activity (cm²/km²)\", round(average_ground_speed_kmh) AS \"Speed (km/h)\", travel_direction AS \"Heading\", round(average_altitude_m) AS \"Altitude (m)\", observations AS \"Scans\" FROM (SELECT DISTINCT ON (dataset,station,solar_period,period_kind,period) * FROM bird_history ORDER BY dataset,station,solar_period,period_kind,period,observations DESC,sampled_dates DESC,config_id) h WHERE dataset='$dataset' AND station='$station' AND solar_period='night' AND period_kind='seasonal' AND $__timeFilter(period_start) ORDER BY period_start DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {},
+      "id": 5
+    }
+  ]
+}

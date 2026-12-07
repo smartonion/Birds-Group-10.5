@@ -35,7 +35,7 @@ def archived_maps(directory):
                 yield name[4:],scale,values,dict(file=path.name,sha256=checksum,band=name)
 
 
-def analyze(db, archive):
+def analyze(db, archive, result_ids=None):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         identities = {}
@@ -43,7 +43,12 @@ def analyze(db, archive):
         with (work/"cells.csv").open("w",newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(cols)
-            scans = db.execute("SELECT result_id,migration_night FROM radar_results WHERE dataset='real' AND station='KLSX'").fetchall()
+            scans = db.execute("""SELECT result_id,migration_night FROM radar_results r
+                WHERE dataset='real' AND station='KLSX' AND (%s::text[] IS NULL OR result_id=ANY(%s))
+                AND EXISTS (SELECT FROM klsx_preferred_products p WHERE p.dataset=r.dataset AND p.station=r.station
+                AND ((p.period_kind='daily' AND p.period=r.migration_night+1)
+                  OR (p.period_kind='monthly' AND p.period=date_trunc('month',r.migration_night)::date)))""",
+                (result_ids,result_ids)).fetchall()
             for result,night in scans:
                 if not re.fullmatch(r"[A-Za-z0-9_-]+", result):
                     raise ValueError("Invalid scan result ID")
@@ -90,13 +95,19 @@ def analyze(db, archive):
         records = json.loads((work/"results.json").read_bytes())
         with db.transaction():
             for row in records:
+                if result_ids is not None and row["footprint"] == "common":
+                    continue
                 identity = identities[row["subject"],row["kind"],row["grid_m"]]
+                if row["footprint"] == "common":
+                    identity = dict(identity, subjects=sorted({subject for subject, kind, scale in identities
+                        if kind==row["kind"] and scale==row["grid_m"] and subject.startswith("night-")==(
+                            row["source"]=="nightly")}))
                 row["inputs"] = identity
                 db.execute("""INSERT INTO klsx_lighting_analysis(subject,night,source,period_kind,grid_m,footprint,metrics)
                     VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(subject,period_kind,grid_m,footprint)
                     DO UPDATE SET metrics=excluded.metrics""",
                     (row["subject"],row["night"],row["source"],row["kind"],row["grid_m"],row["footprint"],Jsonb(row)))
-        print(f"Stored {len(records)} scientific comparisons")
+        print(f"Stored {sum(result_ids is None or r['footprint']=='observed' for r in records)} lighting comparisons")
 
 
 if __name__ == "__main__":

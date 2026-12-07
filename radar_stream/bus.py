@@ -12,7 +12,7 @@ from confluent_kafka import (
     Producer,
     TopicPartition,
 )
-from confluent_kafka.admin import AdminClient, NewTopic
+from confluent_kafka.admin import AdminClient, NewPartitions, NewTopic
 
 from .common import envelope
 from .contracts import require, timestamp
@@ -44,19 +44,25 @@ def topics(cfg, partitions):
             except KafkaException as exc:
                 if exc.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
                     raise
-    deadline = time.monotonic() + 15
+    job_topic = cfg.topics["jobs"]
+    if job_topic in existing and 0 < len(existing[job_topic].partitions) < partitions:
+        try:
+            admin.create_partitions([NewPartitions(job_topic, partitions)], request_timeout=30)[job_topic].result()
+        except KafkaException as exc:
+            if exc.args[0].code() != KafkaError.INVALID_PARTITIONS:
+                raise
+    deadline = time.monotonic() + 30
     while True:
         meta = admin.list_topics(timeout=15).topics
-        if all(name in meta and meta[name].partitions for name in cfg.topics.values()):
+        if (all(name in meta and meta[name].partitions for name in cfg.topics.values())
+                and len(meta[job_topic].partitions) >= partitions):
             break
         if time.monotonic() >= deadline:
-            raise TimeoutError("Topic creation acknowledged but partitions are not yet visible")
+            raise TimeoutError(f"Kafka did not expose the requested partitions for {job_topic}")
         time.sleep(0.25)
     for role, name in cfg.topics.items():
         if meta[name].error:
             raise KafkaException(meta[name].error)
-        if role == "jobs" and len(meta[name].partitions) < partitions:
-            raise ValueError(f"{name} has fewer than {partitions} partitions; increase explicitly")
     return {name: len(meta[name].partitions) for name in cfg.topics.values()}
 
 

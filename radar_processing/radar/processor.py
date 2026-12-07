@@ -69,7 +69,14 @@ def invoke(mode, args, directory, temp, log):
                            cwd=directory,env=env,stdout=stream,stderr=subprocess.STDOUT,check=True,timeout=1800)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             tail = Path(log).read_text(errors="replace").splitlines()[-12:]
-            error = RuntimeError(f"R {mode} failed: "+"\n".join(tail))
+            if isinstance(exc, subprocess.TimeoutExpired):
+                reason = f"timed out after {exc.timeout}s"
+            else:
+                code = exc.returncode
+                reason = f"exited with {code}"
+                if os.name == "nt" and code & 0x80000000:
+                    reason += f" (0x{code & 0xffffffff:08X})"
+            error = RuntimeError(f"R {mode} {reason}: "+"\n".join(tail))
             error.stage = "R_"+mode
             error.worker_log = Path(log).read_bytes()[-65536:].decode(errors="replace")
             raise error from exc

@@ -82,10 +82,10 @@ def upsert(cur, table, key, row):
 
 
 class PostgresPersistence:
-    def __init__(self, cfg):
+    def __init__(self, cfg, connection=None):
         self.dataset = cfg.dataset
         self.synthetic = cfg.synthetic
-        self.db = connect()
+        self.db = connection if connection is not None else connect()
 
     def close(self):
         self.db.close()

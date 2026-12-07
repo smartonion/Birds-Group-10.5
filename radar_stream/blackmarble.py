@@ -58,7 +58,7 @@ def download(cache, name, size):
         raise ValueError("Unsupported granule")
     req = Request(f"{CLOUD}/{product}/{name}")
     # Earthdata redirects to a signed download URL. Only the NASA origin gets the token.
-    req.add_unredirected_header("Authorization", "Bearer " + os.environ["BLACKMARBLE_TOKEN"])
+    req.add_unredirected_header("Authorization", "Bearer " + earthdata_token())
     with tempfile.NamedTemporaryFile(dir=cache, delete=False) as f:
         tmp = Path(f.name)
     try:
@@ -74,6 +74,14 @@ def download(cache, name, size):
     finally:
         tmp.unlink(missing_ok=True)
     return path
+
+
+def earthdata_token():
+    path = os.getenv("BLACKMARBLE_TOKEN_FILE")
+    token = Path(path).read_text().strip() if path else os.getenv("BLACKMARBLE_TOKEN", "").strip()
+    if not token or any(c.isspace() for c in token):
+        raise ValueError("A valid Earthdata bearer token is required for daily lighting")
+    return token
 
 
 def native_screen(raw, mandatory, cloud, snow, attrs):

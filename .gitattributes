@@ -1,1 +1,7 @@
 radar_processing/** -text
+database/grafana-reader.sh text eol=lf
+deploy.sh text eol=lf
+deployment/*.sh text eol=lf
+
+backfill.sh text eol=lf
+grafana/provisioning/dashboards/active/*.json text eol=lf

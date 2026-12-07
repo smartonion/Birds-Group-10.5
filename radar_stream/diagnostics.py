@@ -6,6 +6,7 @@ import socket
 import threading
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 import psutil
 import psycopg
@@ -16,6 +17,54 @@ from .bus import lag
 
 INTERVAL = 20
 WORKER_RESERVE = 1536 * 1024**2
+
+
+def windows_commit_available():
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class MemoryStatus(ctypes.Structure):
+        _fields_ = [("length", wintypes.DWORD), ("load", wintypes.DWORD)] + [
+            (field, ctypes.c_ulonglong) for field in
+            ("total_physical", "available_physical", "total_commit", "available_commit",
+             "total_virtual", "available_virtual", "extended_virtual")
+        ]
+
+    memory = MemoryStatus()
+    memory.length = ctypes.sizeof(memory)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
+        raise ctypes.WinError()
+    return memory.available_commit
+
+
+def linux_memory_available():
+    if not Path("/proc/meminfo").is_file():
+        return None
+    available = psutil.virtual_memory().available
+    for limit_path, used_path in (("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory.current"),
+                                  ("/sys/fs/cgroup/memory/memory.limit_in_bytes",
+                                   "/sys/fs/cgroup/memory/memory.usage_in_bytes")):
+        try:
+            available = min(available, int(Path(limit_path).read_text()) - int(Path(used_path).read_text()))
+        except (OSError, ValueError):
+            continue
+    return max(available, 0)
+
+
+def pause_reason(free_bytes):
+    if free_bytes < int(os.getenv("RADAR_MIN_FREE_DISK_MIB", "1536")) * 1024**2:
+        return "low artifact disk space"
+    available = windows_commit_available()
+    reserve = int(os.getenv("RADAR_MIN_FREE_MEMORY_MIB", "3072")) * 1024**2
+    if available is not None and available < reserve:
+        return "low Windows commit available for inference"
+    if os.name != "nt":
+        available = linux_memory_available()
+        if available is not None and available < reserve:
+            return "low available host or worker-container memory for inference"
+    return None
 
 
 def worker_id():
@@ -33,7 +82,7 @@ class ProcessUsage:
         try:
             root = psutil.Process(self.pid)
             tree = [root, *root.children(recursive=True)]
-        except psutil.Error:
+        except (psutil.Error, OSError):
             return
         rss = 0
         seen = False
@@ -46,7 +95,7 @@ class ProcessUsage:
                 self.cpu[key] = max(self.cpu.get(key, 0), times.user + times.system)
                 rss += resident
                 seen = True
-            except psutil.Error:
+            except (psutil.Error, OSError):
                 continue
         if seen:
             self.peak = max(self.peak or 0, rss)
@@ -120,7 +169,7 @@ def monitor(cfg):
                         db.execute("""INSERT INTO radar_stream_samples
                             (dataset,station,namespace,host,free_bytes,inference_paused,offsets,lag_error)
                             VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
-                            (cfg.dataset,cfg.station,cfg.namespace,host,free,free<WORKER_RESERVE,
+                            (cfg.dataset,cfg.station,cfg.namespace,host,free,pause_reason(free) is not None,
                              Jsonb(offsets) if offsets is not None else None,error))
                         for table in ("radar_stream_samples","radar_worker_samples"):
                             db.execute(f"DELETE FROM {table} WHERE checked_at < now()-interval '14 days'")

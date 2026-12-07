@@ -1,0 +1,43 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: KLSX collector
+    folder: KLSX Diagnostic Alerts
+    interval: 1m
+    rules:
+      - uid: stl-klsx-disk-pause
+        title: KLSX collector reports inference paused
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        isPaused: true
+        annotations:
+          summary: The latest monitoring sample reports low disk space or available memory for new radar jobs.
+        data:
+          - refId: A
+            datasourceUid: birds-pg
+            relativeTimeRange: {from: 120, to: 0}
+            model:
+              refId: A
+              datasource: {type: postgres, uid: birds-pg}
+              format: table
+              rawQuery: true
+              rawSql: |
+                SELECT EXISTS (
+                  SELECT FROM (
+                    SELECT DISTINCT ON (namespace, host) inference_paused
+                    FROM stream_health
+                    WHERE dataset = 'real' AND station = 'KLSX'
+                      AND checked_at >= now() - interval '90 seconds'
+                    ORDER BY namespace, host, checked_at DESC
+                  ) current_collectors WHERE inference_paused
+                )::int AS value
+          - refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model:
+              refId: B
+              type: math
+              datasource: {type: __expr__, uid: __expr__}
+              expression: "$A > 0"

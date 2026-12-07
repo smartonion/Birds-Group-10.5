@@ -1,0 +1,12 @@
+apiVersion: 1
+providers:
+  - name: KLSX Observatory
+    orgId: 1
+    folder: St. Louis Observatory
+    folderUid: klsx-observatory
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards/observatory
