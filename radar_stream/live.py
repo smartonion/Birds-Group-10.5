@@ -5,8 +5,10 @@ import json
 import logging
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
@@ -22,9 +24,9 @@ from .bus import Publisher, consume, lag, topics
 from .common import REPO, Artifacts, Settings, envelope
 from .contracts import load_grid, validate_grid, validate_lighting
 from .jobs import check_worker_runtime, discover, source_modules, work
+from .diagnostics import INTERVAL, WORKER_RESERVE, heartbeat, monitor
 
 MIB = 1024**2
-WORKER_RESERVE = 1536*MIB
 
 
 def latest_day(product=ACTIVE_PRODUCT):
@@ -58,23 +60,34 @@ def drain(cfg):
             subprocess.run(command("storage",count),cwd=REPO,check=True)
 
 
-def run_worker(cfg, publisher):
+def run_worker(cfg, publisher, state):
     class LowDisk(Exception):
         pass
 
     def handle(job):
         if shutil.disk_usage(cfg.root).free < WORKER_RESERVE:
             raise LowDisk
-        work(cfg, publisher, job)
+        state("processing", job)
+        try:
+            work(cfg, publisher, job)
+        finally:
+            state("idle")
 
-    try:
+    ready = False
+    while True:
         if shutil.disk_usage(cfg.root).free < WORKER_RESERVE:
-            raise LowDisk
-        check_worker_runtime(cfg)
-        consume(cfg, cfg.group("worker"), ["jobs"], handle, publisher.send,
-                after_commit=lambda: drain(cfg))
-    except LowDisk:
-        logging.warning("Radar worker paused below 1.5 GiB free; next job remains in Kafka")
+            state("paused")
+            while shutil.disk_usage(cfg.root).free < WORKER_RESERVE:
+                time.sleep(INTERVAL)
+        if not ready:
+            check_worker_runtime(cfg)
+            ready = True
+        state("idle")
+        try:
+            return consume(cfg, cfg.group("worker"), ["jobs"], handle, publisher.send,
+                           after_commit=lambda: drain(cfg))
+        except LowDisk:
+            logging.warning("Low disk space; job remains uncommitted")
 
 
 def poll_radar(cfg, db, publisher):
@@ -189,23 +202,35 @@ def poll_monthly(cfg,db,publisher):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--worker", action="store_true", help="Stay subscribed and process one scan at a time")
+    role = parser.add_mutually_exclusive_group()
+    role.add_argument("--worker", action="store_true", help="Stay subscribed and process one scan at a time")
+    role.add_argument("--monitor", action="store_true", help="Sample broker lag and artifact-disk headroom every 20 seconds")
     args = parser.parse_args()
     load_dotenv(REPO/".env")
     os.environ["RADAR_DATASET"] = "real"
     os.environ["RADAR_PERSISTENCE"] = "database.radar_store:PostgresPersistence"
     cfg = Settings()
     cfg.root.mkdir(parents=True,exist_ok=True)
+    if args.monitor:
+        monitor(cfg)
+        return
     with connect() as db:
         lock_name = ("live/worker/" if args.worker else "live/") + cfg.namespace
+        if args.worker:
+            default_id = socket.gethostname()+"-live"
+            worker_name = os.environ.get("RADAR_WORKER_ID") or default_id
+            os.environ["RADAR_WORKER_ID"] = worker_name
+            if worker_name != default_id:
+                lock_name += "/" + worker_name
         if not db.execute("SELECT pg_try_advisory_lock(hashtextextended(%s,0))",(lock_name,)).fetchone()[0]:
             logging.info("Already running: %s", lock_name)
             return
-        topics(cfg,1)
+        topics(cfg,int(os.getenv("RADAR_JOB_PARTITIONS","1")))
         publisher = Publisher(cfg)
         drain(cfg)
         if args.worker:
-            run_worker(cfg, publisher)
+            with heartbeat(cfg) as state:
+                run_worker(cfg, publisher, state)
             return
         try:
             poll_radar(cfg,db,publisher)

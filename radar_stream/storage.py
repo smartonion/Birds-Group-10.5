@@ -211,7 +211,10 @@ class Storage:
         if grid is not None:
             p.persist_grid(grid["cells"], grid["boundaries"])
             self.grids[receipt["sha256"]] = version
-        action(body)
+        if kind == "radar_result" and event.get("execution_id") and hasattr(p, "persist_radar_delivery"):
+            p.persist_radar_delivery(body, event)
+        else:
+            action(body)
         if kind == "radar_result":
             logging.info(
                 "persisted result=%s utc=%s dataset=%s", event["result_id"], event["utc"], event["dataset"]

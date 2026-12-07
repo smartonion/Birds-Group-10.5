@@ -588,7 +588,12 @@ SELECT dataset,synthetic,station,event_id,job_id,coalesce(event->>'logical_job_i
        worker_id,started_at AS processing_started_at,finished_at AS processing_completed_at,
        elapsed_s AS processing_time_s,(event #>> '{timing_s,acquisition_validation}')::float8 AS acquisition_time_s,
        cached AS cached_result,(event->>'peak_tree_rss_bytes')::bigint AS peak_memory_bytes,
-       stage,error,published_at,ingested_at
+       stage,error,published_at,ingested_at,
+       event->>'namespace' AS namespace,event->>'execution_id' AS execution_id,
+       (event->>'cpu_time_s')::float8 AS cpu_time_s,(event->>'sampled_processes')::int AS sampled_processes,
+       (event->>'submitted_at')::timestamptz AS submitted_at,(event->>'queued_at')::timestamptz AS queued_at,
+       (event->>'processed_at')::timestamptz AS processed_at,
+       (event->>'result_published_at')::timestamptz AS result_published_at
 FROM radar_processing_events;
 
 -- Standalone wind can precede the corresponding radar result.
@@ -648,6 +653,57 @@ CREATE TABLE IF NOT EXISTS radar_stream_polls (
     PRIMARY KEY(dataset,station,namespace)
 );
 
+CREATE TABLE IF NOT EXISTS radar_delivery_receipts (
+    dataset text NOT NULL, execution_id text NOT NULL, result_id text NOT NULL,
+    published_at timestamptz NOT NULL, stored_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY(dataset,execution_id), FOREIGN KEY(dataset,result_id) REFERENCES radar_results
+);
+ALTER TABLE radar_delivery_receipts ADD COLUMN IF NOT EXISTS write_started_at timestamptz;
+
+CREATE TABLE IF NOT EXISTS radar_stream_samples (
+    dataset text NOT NULL, station text NOT NULL, namespace text NOT NULL, host text,
+    checked_at timestamptz NOT NULL DEFAULT clock_timestamp(), free_bytes bigint NOT NULL,
+    inference_paused boolean NOT NULL, offsets jsonb, lag_error text,
+    PRIMARY KEY(dataset,station,namespace,checked_at)
+);
+CREATE INDEX IF NOT EXISTS radar_stream_samples_time ON radar_stream_samples(checked_at);
+
+-- Keep the last pre-upgrade observation and continue accepting existing poll writers.
+INSERT INTO radar_stream_samples(dataset,station,namespace,checked_at,free_bytes,inference_paused,offsets)
+SELECT dataset,station,namespace,checked_at,free_bytes,inference_paused,offsets FROM radar_stream_polls
+WHERE checked_at >= now()-interval '14 days' ON CONFLICT DO NOTHING;
+
+CREATE OR REPLACE FUNCTION record_radar_poll() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO radar_stream_samples(dataset,station,namespace,checked_at,free_bytes,inference_paused,offsets)
+    VALUES(NEW.dataset,NEW.station,NEW.namespace,NEW.checked_at,NEW.free_bytes,NEW.inference_paused,NEW.offsets)
+    ON CONFLICT DO NOTHING;
+    RETURN NEW;
+END $$;
+CREATE OR REPLACE TRIGGER radar_poll_history AFTER INSERT OR UPDATE ON radar_stream_polls
+FOR EACH ROW EXECUTE FUNCTION record_radar_poll();
+
+CREATE TABLE IF NOT EXISTS radar_worker_samples (
+    dataset text NOT NULL, station text NOT NULL, namespace text NOT NULL, worker_id text NOT NULL,
+    host text NOT NULL,pid integer NOT NULL,checked_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    state text NOT NULL CHECK (state IN ('online','idle','processing','paused','offline')),
+    job_id text,attempt integer,PRIMARY KEY(dataset,station,namespace,worker_id,checked_at)
+);
+CREATE INDEX IF NOT EXISTS radar_worker_samples_time ON radar_worker_samples(checked_at);
+CREATE OR REPLACE VIEW worker_history AS
+SELECT *, least(checked_at+interval '60 seconds',lead(checked_at) OVER
+  (PARTITION BY dataset,station,namespace,worker_id ORDER BY checked_at)) AS valid_until
+FROM radar_worker_samples;
+
+CREATE OR REPLACE VIEW worker_status AS
+SELECT dataset,station,namespace,worker_id,host,pid,checked_at,
+       CASE WHEN fresh THEN state ELSE 'offline' END AS state,
+       fresh AND state <> 'offline' AS online,
+       CASE WHEN fresh THEN job_id END AS job_id,CASE WHEN fresh THEN attempt END AS attempt
+FROM (SELECT DISTINCT ON(dataset,station,namespace,worker_id) *,
+      checked_at > now()-interval '60 seconds' AS fresh FROM radar_worker_samples
+      ORDER BY dataset,station,namespace,worker_id,checked_at DESC) s;
+
 CREATE OR REPLACE VIEW stream_performance AS
 WITH jobs AS (
     SELECT dataset,station,logical_job_id,bool_or(job_status='discovered') AS discovered,
@@ -656,24 +712,71 @@ WITH jobs AS (
        count(*) FILTER(WHERE job_status='failed_attempt') AS failed_attempts,
        max(observation_time) FILTER(WHERE job_status IN ('submitted','discovered')) AS observed_at
     FROM system_status GROUP BY dataset,station,logical_job_id
-), worker_state AS (
-    SELECT DISTINCT ON (dataset,station,worker_id) dataset,station,worker_id,job_status,published_at
-    FROM system_status WHERE worker_id IS NOT NULL AND job_status IN ('started','completed','failed_attempt','terminal_failure')
-    ORDER BY dataset,station,worker_id,published_at DESC,ingested_at DESC
 )
 SELECT j.dataset,j.station,count(*) FILTER(WHERE discovered) AS discovered_jobs,
     count(*) FILTER(WHERE submitted) AS submitted_jobs,count(*) FILTER(WHERE completed) AS completed_jobs,
     count(*) FILTER(WHERE failed AND NOT completed) AS failed_jobs,sum(failed_attempts) AS failed_attempts,
     max(observed_at) AS newest_input_time,
-    (SELECT count(*) FROM worker_state w WHERE (w.dataset,w.station)=(j.dataset,j.station) AND w.job_status='started'
-        AND w.published_at >= now()-interval '35 minutes') AS recently_active_workers,
+    (SELECT count(*) FROM worker_status w WHERE (w.dataset,w.station)=(j.dataset,j.station) AND w.state='processing') AS recently_active_workers,
     (SELECT avg(processing_time_s) FROM system_status s WHERE (s.dataset,s.station)=(j.dataset,j.station)
-        AND job_status='completed') AS mean_completed_processing_s
+        AND job_status='completed') AS mean_completed_processing_s,
+    (SELECT count(*) FROM worker_status w WHERE (w.dataset,w.station)=(j.dataset,j.station) AND w.online) AS online_workers
 FROM jobs j GROUP BY j.dataset,j.station;
 
-CREATE OR REPLACE VIEW stream_lag AS
+CREATE OR REPLACE VIEW stream_health AS
+SELECT dataset,station,namespace,host,checked_at,free_bytes,inference_paused,lag_error FROM radar_stream_samples;
+
+CREATE OR REPLACE VIEW stream_lag_history AS
 SELECT p.dataset,p.station,p.namespace,p.checked_at,p.free_bytes,p.inference_paused,
        e->>'group' AS consumer_group,e->>'topic' AS topic,(e->>'partition')::int AS partition,
        (e->>'committed')::bigint AS committed_offset,(e->>'end')::bigint AS end_offset,
        (e->>'lag')::bigint AS consumer_lag
-FROM radar_stream_polls p CROSS JOIN LATERAL jsonb_array_elements(p.offsets) e;
+FROM radar_stream_samples p CROSS JOIN LATERAL jsonb_array_elements(p.offsets) e;
+
+CREATE OR REPLACE VIEW stream_lag AS
+SELECT h.* FROM stream_lag_history h JOIN
+    (SELECT dataset,station,namespace,max(checked_at) AS checked_at FROM radar_stream_samples GROUP BY 1,2,3) latest
+USING(dataset,station,namespace,checked_at);
+
+CREATE OR REPLACE VIEW job_latency AS
+SELECT s.dataset,s.station,s.namespace,s.logical_job_id,s.job_id,s.attempt,s.execution_id,s.worker_id,s.scan_id,
+       s.result_id,s.job_status,s.cached_result,s.observation_time,s.submitted_at,s.processing_started_at,
+       s.processed_at,s.result_published_at,s.processing_completed_at,d.stored_at,
+       extract(epoch FROM s.processing_started_at-coalesce(s.queued_at,CASE WHEN s.attempt=1 THEN s.submitted_at END)) AS queue_wait_s,
+       extract(epoch FROM s.processed_at-s.processing_started_at) AS processing_s,
+       s.processing_time_s AS attempt_duration_s,
+       extract(epoch FROM s.processing_completed_at-s.result_published_at) AS result_publication_s,
+       extract(epoch FROM d.stored_at-d.published_at) AS persistence_latency_s,
+       extract(epoch FROM d.stored_at-s.submitted_at) AS end_to_end_s,
+       s.cpu_time_s,s.peak_memory_bytes,s.sampled_processes,
+       extract(epoch FROM d.stored_at-s.observation_time) AS observation_to_store_s,
+       100.0*s.cpu_time_s/nullif(extract(epoch FROM s.processed_at-s.processing_started_at),0) AS avg_cpu_pct,
+       extract(epoch FROM d.write_started_at-d.published_at) AS storage_wait_s,
+       extract(epoch FROM d.stored_at-d.write_started_at) AS database_write_s
+FROM system_status s LEFT JOIN radar_delivery_receipts d USING(dataset,execution_id,result_id)
+WHERE s.job_status IN ('completed','failed_attempt');
+
+CREATE OR REPLACE FUNCTION stream_rates(start_time timestamptz, end_time timestamptz, bucket interval,
+                                        selected_dataset text DEFAULT 'real', selected_namespace text DEFAULT NULL)
+RETURNS TABLE(bucket_start timestamptz,attempts_started bigint,completed_attempts bigint,failed_attempts bigint,
+              retries_scheduled bigint,terminal_failures bigint,cached_results bigint,completed_jobs bigint,
+              jobs_per_minute numeric,attempt_success_pct numeric,job_success_pct numeric)
+LANGUAGE sql STABLE AS $$
+WITH counts AS (
+    SELECT date_bin(bucket,published_at,start_time) AS t,
+       count(*) FILTER(WHERE job_status='started') AS started,
+       count(*) FILTER(WHERE job_status='completed') AS completed,
+       count(*) FILTER(WHERE job_status='failed_attempt') AS failed,
+       count(*) FILTER(WHERE job_status='retry_scheduled') AS retries,
+       count(*) FILTER(WHERE job_status='terminal_failure') AS terminal,
+       count(*) FILTER(WHERE job_status='completed' AND cached_result) AS cached,
+       count(DISTINCT (namespace,logical_job_id)) FILTER(WHERE job_status='completed') AS jobs,
+       count(DISTINCT (namespace,logical_job_id)) FILTER(WHERE job_status IN ('completed','terminal_failure')) AS resolved
+    FROM system_status WHERE dataset=selected_dataset AND (selected_namespace IS NULL OR namespace=selected_namespace)
+        AND published_at>=start_time AND published_at<end_time GROUP BY 1
+)
+SELECT t,coalesce(started,0),coalesce(completed,0),coalesce(failed,0),coalesce(retries,0),coalesce(terminal,0),
+       coalesce(cached,0),coalesce(jobs,0),60.0*coalesce(jobs,0)/extract(epoch FROM least(t+bucket,end_time)-t),
+       100.0*completed/nullif(completed+failed,0),100.0*jobs/nullif(resolved,0)
+FROM generate_series(start_time,end_time,bucket) bins(t) LEFT JOIN counts USING(t) WHERE t<end_time ORDER BY t
+$$;

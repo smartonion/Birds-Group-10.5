@@ -245,3 +245,68 @@ def test_lighting_joins_preserve_unmatched_rows_and_choose_one_point(store):
     assert db.execute(get_cells).fetchone() == (2916, 1, 7)
     assert db.execute("SELECT observation_id,radiance_value FROM bird_light_by_night ORDER BY observation_id").fetchall() == [
         ("real", 22), ("synthetic:test", 7)]
+
+
+def test_diagnostic_samples_rates_and_first_receipt(store):
+    cfg, adapter = store
+    db = adapter.db
+    for age in (90,10):
+        db.execute("""INSERT INTO radar_stream_polls VALUES('real','KLSX','demo',
+            now()-(%s * interval '1 second'),100,true,'[{"group":"demo.worker","topic":"jobs","partition":0,"lag":2}]')
+            ON CONFLICT(dataset,station,namespace) DO UPDATE SET checked_at=excluded.checked_at""",(age,))
+    assert db.execute("SELECT count(*) FROM stream_lag_history").fetchone()==(2,)
+    assert db.execute("SELECT count(*) FROM stream_lag").fetchone()==(1,)
+    for worker, age, status in [('one',70,'processing'),('two',0,'idle')]:
+        db.execute("""INSERT INTO radar_worker_samples(dataset,station,namespace,worker_id,host,pid,state,checked_at)
+            VALUES ('real','KLSX','demo',%s,'host',1,%s,now()-(%s * interval '1 second'))""",(worker,status,age))
+    assert db.execute("SELECT state,online FROM worker_status ORDER BY worker_id").fetchall()==[
+        ('offline',False),('idle',True)]
+
+    bundle=json.loads((cfg.fixtures/'example_scan.json').read_bytes())
+    rid=bundle['radar_scan']['result_id']
+    sent='2025-10-08T01:30:00Z'
+    receipt=dict(execution_id='e2',result_id=rid,published_at=sent)
+    adapter.persist_radar_delivery(bundle,receipt)
+    stored=db.execute('SELECT stored_at FROM radar_delivery_receipts').fetchone()
+    adapter.persist_radar_delivery(bundle,receipt)
+    assert db.execute('SELECT stored_at FROM radar_delivery_receipts').fetchall()==[stored]
+    for i,(state,attempt) in enumerate([('started',1),('failed_attempt',1),('retry_scheduled',1),
+                                        ('started',2),('completed',2)]):
+        adapter.persist_processing_event(dict(station='KLSX',job_id='job',event_id=str(i),state=state,
+            scan_id=bundle['radar_scan']['scan_id'],result_id=rid,utc=sent,published_at=sent,attempt=attempt,
+            namespace='demo',execution_id='e'+str(attempt),cached=state=='completed',
+            queued_at='2025-10-08T01:29:50Z',started_at='2025-10-08T01:29:52Z',
+            submitted_at='2025-10-08T01:29:40Z',processed_at='2025-10-08T01:29:59Z',
+            result_published_at=sent,finished_at='2025-10-08T01:30:01Z'))
+    assert db.execute("""SELECT queue_wait_s,processing_s,result_publication_s,stored_at
+        FROM job_latency WHERE job_status='completed'""").fetchone()==(2,7,1,stored[0])
+    rates=db.execute("""SELECT attempts_started,completed_attempts,failed_attempts,retries_scheduled,
+        completed_jobs,cached_results,attempt_success_pct,job_success_pct FROM stream_rates(
+        '2025-10-08 01:30Z','2025-10-08 01:32Z','1 minute','fixture','demo') ORDER BY bucket_start""").fetchall()
+    assert rates==[(2,1,1,1,1,1,50,100),(0,0,0,0,0,0,None,None)]
+
+
+def test_monitor_keeps_disk_sample_during_broker_outage_and_prunes_history(store, monkeypatch):
+    from radar_stream import diagnostics
+
+    cfg, adapter = store
+    db = adapter.db
+    schema = db.execute("SELECT current_schema()").fetchone()[0]
+    db.execute("""INSERT INTO radar_stream_samples(dataset,station,namespace,checked_at,free_bytes,inference_paused)
+        VALUES ('fixture','KLSX','old',now()-interval '15 days',10,true)""")
+    db.execute("""INSERT INTO radar_worker_samples(dataset,station,namespace,worker_id,host,pid,state,checked_at)
+        VALUES ('fixture','KLSX','old','worker','host',1,'idle',now()-interval '15 days')""")
+    monkeypatch.setattr(diagnostics, "connect", lambda: psycopg.connect(db.info.dsn,
+        password=os.environ["POSTGRES_PASSWORD"],options=f"-csearch_path={schema}",autocommit=True))
+    def unavailable(cfg):
+        raise TimeoutError("test broker outage")
+    def finish(delay):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(diagnostics, "lag", unavailable)
+    monkeypatch.setattr(diagnostics.time, "sleep", finish)
+    with pytest.raises(KeyboardInterrupt):
+        diagnostics.monitor(cfg)
+    assert db.execute("SELECT namespace,free_bytes>=0,lag_error FROM stream_health").fetchall()==[
+        (cfg.namespace,True,'TimeoutError')]
+    assert db.execute("SELECT count(*) FROM stream_lag_history").fetchone()==(0,)
+    assert db.execute("SELECT count(*) FROM worker_history").fetchone()==(0,)

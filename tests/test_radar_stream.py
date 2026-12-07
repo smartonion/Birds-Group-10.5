@@ -80,24 +80,27 @@ def test_live_worker_drains_backlog_and_leaves_next_job_on_low_disk(cfg, monkeyp
     work = Mock()
     storage = Mock()
     # Startup, three consecutive jobs, then a drop below the reserve.
-    free = iter([live.WORKER_RESERVE] * 4 + [live.WORKER_RESERVE - 1])
+    free = iter([live.WORKER_RESERVE] * 4 + [live.WORKER_RESERVE - 1] * 3 + [live.WORKER_RESERVE] * 2)
     monkeypatch.setattr(live.shutil, "disk_usage", lambda path: Mock(free=next(free)))
     monkeypatch.setattr(live, "check_worker_runtime", Mock())
     monkeypatch.setattr(live, "work", work)
     monkeypatch.setattr(live, "drain", storage)
     committed = []
+    state = Mock()
+    monkeypatch.setattr(live.time, "sleep", Mock())
 
     def consume(cfg, group, roles, handle, send, *, after_commit):
-        for job in range(4):
+        for job in range(len(committed),4):
             handle(job)
             committed.append(job)
             after_commit()
 
     monkeypatch.setattr(live, "consume", consume)
-    live.run_worker(cfg, publisher)
-    assert committed == [0, 1, 2]
+    live.run_worker(cfg, publisher, state)
+    assert call("paused") in state.call_args_list
+    assert committed == [0, 1, 2, 3]
     assert work.call_args_list == [call(cfg, publisher, job) for job in committed]
-    assert storage.call_args_list == [call(cfg)] * 3
+    assert storage.call_args_list == [call(cfg)] * 4
 
 
 def test_fixture_direct_and_kafka_use_same_complete_bundle(cfg):
@@ -251,10 +254,13 @@ def test_retries_keep_logical_key_and_stop_at_limit(cfg, monkeypatch):
     assert jobs.make_job(cfg, NOAA)["job_id"] == job["job_id"]
     assert jobs.make_job(cfg, NOAA, wind=True)["job_id"] != job["job_id"]
     monkeypatch.setattr(
-        jobs, "scientific_call", lambda *args: dict(failure="temporary", retryable=True, stage="input")
+        jobs, "scientific_call", lambda *args: dict(failure="temporary", retryable=True, stage="input",
+                                                   cpu_time_s=2.5,peak_tree_rss_bytes=100,sampled_processes=3)
     )
     pub = Mock()
     jobs.work(cfg, pub, job)
+    failed = next(c.args[2] for c in pub.send.call_args_list if c.args[2].get("state")=="failed_attempt")
+    assert (failed["cpu_time_s"],failed["peak_tree_rss_bytes"],failed["sampled_processes"])==(2.5,100,3)
     next_job = pub.send.call_args.args[2]
     assert next_job["job_id"] == job["job_id"] and next_job["attempt"] == 2
     pub.reset_mock()

@@ -110,12 +110,18 @@ In a separate terminal, start one worker and leave it running.
 python -m radar_stream.live --worker
 ```
 
-Discovery selects one nighttime scan per completed 15-minute interval year-round. It checks the previous hour for late NOAA files and can catch up six hours plus that overlap after a restart. The worker processes queued jobs back-to-back and stays subscribed when the queue is empty. Retryable failures go back into Kafka. Below 1.5 GiB free on the artifact drive, the worker leaves the next job queued and exits.
+Discovery selects one nighttime scan per completed 15-minute interval year-round. It checks the previous hour for late NOAA files and can catch up six hours plus that overlap after a restart. The worker processes queued jobs back-to-back. Below 1.5 GiB free on the artifact drive it pauses, keeps reporting its heartbeat, and resumes when space recovers. Retryable failures go back into Kafka.
+
+Start the stream monitor once in a separate terminal using the same environment. It records worker and storage lag and free space on the artifact drive every 20 seconds, including when the worker is down. Samples and worker heartbeats are kept for 14 days. Use `worker_status` for current worker state and `job_latency` for timing and resource measurements. See `KAFKA_DATA.md` for performance queries and benchmark setup.
+
+```sh
+python -m radar_stream.live --monitor
+```
 
 On the configured laptop, Windows Task Scheduler runs `KLSX Daily Observatory` for discovery and starts `KLSX Radar Worker` while signed in. It checks every 15 minutes for an exited worker. The laptop keeps its shared artifacts in `KLSX-local-archive/.radar-local/` beside the checkout. Check its queue from a separate PowerShell terminal with the application environment active.
 
 ```powershell
-Get-ScheduledTask -TaskName 'KLSX Daily Observatory','KLSX Radar Worker' | Select-Object TaskName,State
+Get-ScheduledTask -TaskName 'KLSX Daily Observatory','KLSX Radar Worker','KLSX Stream Monitor' | Select-Object TaskName,State
 $env:RADAR_NAMESPACE = 'klsx.real.laptopdaily'
 python -m radar_stream --dataset real lag
 ```

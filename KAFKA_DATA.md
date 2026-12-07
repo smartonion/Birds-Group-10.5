@@ -40,7 +40,7 @@ Filter every layer by `dataset='real'` and `station='KLSX'`. Use one resolution 
 | Regional arrow | `map_regional_movement` | Use the same selection as the bird layer. Anchor at latitude/longitude, rotate toward travel_direction_deg, size by ground_speed_kmh, display average_altitude_m. Draw only where arrow_valid. One estimate applies to the region. |
 | Daily satellite observations | `daily_radiance_change` | period, product, collection, cell_id, latitude, longitude, radiance, lighting_valid, lighting_coverage_pct, reference_date, reference_radiance, reference_coverage_pct, radiance_change (nW/cm²/sr). The reference is the **preceding calendar day** on the same sensor, collection, grid and processing method. The difference is NULL unless both cells have ≥80% valid area. |
 | Scan selectors | `map_radar_scans` | selection, scan_id, result_id, observation_time, age_s, radar_coverage_pct. Display both timestamps when a broad scan is older. An absent broad row means none qualifies. |
-| Operations | `stream_performance`, `system_status`, `stream_lag` | Distinct discovered/submitted/completed/failed jobs, failed attempts, mean completed duration, per-attempt status and duration. Recently active workers have a latest started event within 35 minutes. Kafka lag is per group/topic/partition as of checked_at; inference_paused and free_bytes describe that poll. |
+| Operations | `stream_performance`, `system_status`, `stream_lag` | Distinct discovered/submitted/completed/failed jobs, failed attempts, mean completed duration, per-attempt status and duration. Worker counts use heartbeats. Kafka lag is per group/topic/partition as of checked_at. inference_paused and free_bytes describe the artifact drive at collection time. |
 
 Use `bird_altitudes` and `bird_movement` for altitude-specific ground and air-relative estimates. `bird_movement_map` retains signed radial diagnostics at their original sweep and altitude. The map background can be displayed with any scan if its month is visible. For a same-night scientific comparison use `birds_and_lights`, which matches periods; it never substitutes the background for missing daily measurements. Where both daily satellites exist, that join prefers NOAA-20. `lighting_map` exposes both products individually. Wind events may precede or follow radar; PostgreSQL matches their exact dataset and result ID.
 
@@ -82,6 +82,49 @@ FROM lighting_comparison WHERE dataset='real' AND station='KLSX' AND source='sca
   AND period_kind='daily' AND resolution_km=3 AND footprint='observed';
 ```
 
+## Operational diagnostics
+
+| Interface | How to read it |
+| --- | --- |
+| `stream_lag_history` | Timestamped committed and end offsets and backlog per dataset, namespace, group, topic and partition. Sum partitions from the same sample. Worker lag includes in-progress and retry messages. |
+| `stream_health` | Artifact-drive free bytes, disk pause threshold status, sample time and lag collection error. If Kafka is unreachable, disk samples continue and the backlog is unknown. |
+| `stream_lag` | Most recent sample per namespace. Check its age. An absent partition sample gives no evidence of zero lag. |
+| `worker_status`, `worker_history` | Worker ID, host, PID, state, job and attempt. A fresh heartbeat means online. States include starting (`online`), idle, processing and paused. Graceful shutdown reports offline. After 60 seconds without a heartbeat the current view reports offline. Historical rows describe the interval from checked_at until valid_until; gaps beyond that interval indicate a missing heartbeat. |
+| `job_latency` | One completed or failed execution. Includes queue_wait_s, processing_s, result_publication_s, persistence_latency_s, end_to_end_s and observation_to_store_s. Persistence splits into storage_wait_s (delivery through validation) and database_write_s (result-write transaction up to its receipt). Use worker_id, execution_id, job_id, attempt and cached_result to compare like runs. |
+| `stream_rates(start_time, end_time, bucket, dataset, namespace)` | Counts starts, successful and failed executions, retries scheduled, terminal failures, cache hits and distinct completed logical jobs within each bucket. jobs_per_minute uses actual bucket duration. The namespace argument is optional. |
+| `system_status`, `stream_performance` | Detailed event timeline and cumulative totals. online_workers counts fresh non-offline heartbeats, including paused workers. recently_active_workers counts processing workers. |
+
+The monitor samples every 20 seconds. The live discovery poll also records a snapshot. A missing host on a lag sample identifies the older discovery snapshot format. Heartbeats use the worker clock for scheduling and PostgreSQL timestamps for liveness. Sampling continues during R and MistNet execution. Only lag, disk samples and heartbeat history expire after 14 days. An offline worker ages out of the inventory after its last retained heartbeat.
+
+Queue wait starts at the enqueue timestamp for the individual attempt. Processing runs from worker start until the scientific subprocess returns. Publication runs from creating the result envelope until broker acknowledgement. Persistence latency runs from the result envelope timestamp to the receipt recorded after database writes in the same transaction, just before commit. End-to-end latency starts at the original job submission; observation-to-store starts at radar acquisition. Kafka and database I/O may overlap. Clock synchronization matters across hosts. Old executions retain their recorded attempt duration. Missing timings and resources remain NULL. Each new execution has its own persistence receipt, including cached results. Replaying the same message preserves its first receipt.
+
+Job CPU is sampled cumulative user plus system CPU seconds across the scientific Python process and its descendants. `avg_cpu_pct` divides those CPU seconds by processing wall time. One fully used core is 100%, and parallel work can exceed 100%. Peak memory is the largest simultaneous sum of their resident bytes. One-second sampling includes R and MistNet work executing inside R. Short-lived children or spikes between samples may be missed. Shared pages can count in multiple processes. These are application process measurements. Host-wide CPU, container limits, and volume utilization belong to the EC2 monitoring setup. Use host and UTC timestamps to align both sources.
+
+```sql
+SELECT checked_at, consumer_group, sum(consumer_lag) AS backlog
+FROM stream_lag_history WHERE namespace='klsx.real.laptopdaily'
+  AND checked_at >= now()-interval '1 hour'
+GROUP BY checked_at,consumer_group ORDER BY checked_at;
+
+SELECT worker_id, host, state, online, checked_at, job_id FROM worker_status
+WHERE namespace='klsx.real.laptopdaily';
+
+SELECT processing_started_at, scan_id, worker_id, attempt, cached_result,
+       queue_wait_s, processing_s, result_publication_s, storage_wait_s, database_write_s,
+       end_to_end_s, cpu_time_s, avg_cpu_pct, peak_memory_bytes
+FROM job_latency WHERE namespace='klsx.real.laptopdaily'
+ORDER BY processing_started_at DESC LIMIT 30;
+
+SELECT * FROM stream_rates(now()-interval '1 hour',now(),interval '5 minutes',
+                           'real','klsx.real.laptopdaily');
+```
+
+Attempt success is completed executions divided by completed plus failed executions. Logical-job success is distinct jobs completed divided by distinct jobs with a completion or terminal failure in the bucket. Empty buckets report zero counts and NULL rates when there is no denominator for success. Retryable failures appear before their final job outcome. A job that runs in multiple buckets can appear in each relevant bucket. For one rate across the experiment, use its full duration as the bucket. Earlier events with no recorded namespace appear in the dataset-wide totals when the namespace argument is omitted.
+
+For the one-worker versus two-worker benchmark, use a separate real-data `RADAR_NAMESPACE` per run. Before starting workers, run `python -m radar_stream --dataset real topics --partitions 2` in each namespace. Use one shared jobs consumer group and the same two-partition layout in both runs. Start one or two `python -m radar_stream.live --worker` processes with distinct `RADAR_WORKER_ID` values. Use the same scans and cache conditions, and run one independent monitor per namespace. Submit a manifest with `python -m radar_stream --dataset real manifest PATH_TO_CSV`. Compare completed jobs, failed attempts, cached_result, processing_s, cpu_time_s and peak_memory_bytes. Cached and uncached jobs have different costs. No partition changes are needed on the live laptop topic.
+
+For a recovery demonstration, stop one benchmark worker, keep the monitor running and watch worker_status and stream_lag_history. Restart with the same worker ID. An interrupted attempt can leave a started event without an outcome. Kafka can redeliver its uncommitted job; execution_id distinguishes the new execution and result_id keeps the radar record idempotent.
+
 ## Kafka and persistence
 
 Topic names start with `RADAR_NAMESPACE`. Defaults are `klsx.real` and `klsx.fixture`. The configured laptop uses `klsx.real.laptopdaily`. For example, its jobs topic is `klsx.real.laptopdaily.radar.jobs`. Publishers, workers and storage must share the namespace and `RADAR_ARTIFACT_ROOT`.
@@ -100,7 +143,7 @@ A radar result event carries an `observation` summary. The artifact contains `ra
 For operations, `observation_time` is when the radar scanned. Use `published_at` to order job events and `processing_time_s` for runtime. The latest submitted scan can be newer than the latest stored observation. Worker lag counts uncommitted messages, including retries. An idle worker can be subscribed with zero lag.
 
 ```sql
--- Last discovery poll and its broker offsets
+-- Most recent sample and its broker offsets
 SELECT namespace, checked_at, consumer_group, topic, partition, consumer_lag, inference_paused
 FROM stream_lag WHERE dataset='real' AND station='KLSX' ORDER BY namespace, topic, partition;
 

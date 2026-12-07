@@ -212,6 +212,13 @@ class PostgresPersistence:
                 ON CONFLICT (dataset,station,period_kind,period,product,collection,cell_id) DO UPDATE SET
                 area_m2=excluded.area_m2, valid_area_fraction=excluded.valid_area_fraction, radiance=excluded.radiance""")
 
+    def persist_radar_delivery(self, bundle, event):
+        with self.db.transaction():
+            self.persist_radar_result(bundle)
+            self.db.execute("""INSERT INTO radar_delivery_receipts(dataset,execution_id,result_id,published_at,write_started_at)
+                VALUES (%s,%s,%s,%s,transaction_timestamp()) ON CONFLICT(dataset,execution_id) DO NOTHING""",
+                (self.dataset,event["execution_id"],event["result_id"],event["published_at"]))
+
     def persist_processing_event(self, event):
         with self.db.transaction(), self.db.cursor() as cur:
             upsert(cur, "radar_processing_events", ("dataset", "event_id"), {

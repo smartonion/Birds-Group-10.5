@@ -164,6 +164,17 @@ def run(args):
         pub.send("results",rid,event)
         return {"result_id":rid,"wind_id":profile["wind_id"]}
     if cmd == "worker":
+        if os.getenv("RADAR_PERSISTENCE") == "database.radar_store:PostgresPersistence":
+            from .diagnostics import heartbeat
+            with heartbeat(cfg) as state:
+                def handle(job):
+                    state("processing", job)
+                    try:
+                        work(cfg, pub, job)
+                    finally:
+                        state("idle")
+                state("idle")
+                return consume(cfg, cfg.group(cmd), ["jobs"], handle, pub.send, args.limit)
         return consume(cfg, cfg.group(cmd), ["jobs"], lambda job: work(cfg, pub, job), pub.send, args.limit)
     if cmd == "storage":
         return consume(
